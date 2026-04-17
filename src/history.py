@@ -1,7 +1,9 @@
 from __future__ import annotations
 
-from datetime import date
+import csv
+from datetime import date, datetime
 from pathlib import Path
+from typing import Any, Mapping
 
 import pandas as pd
 
@@ -58,6 +60,44 @@ def _load_range_impl(frm: date, to: date) -> pd.DataFrame:
     combined = pd.concat(frames).sort_index()
     mask = (combined.index.date >= frm) & (combined.index.date <= to)
     return combined.loc[mask]
+
+
+def _fmt_csv(v: Any) -> str:
+    if v is None:
+        return ""
+    if isinstance(v, bool):
+        return "1" if v else "0"
+    if isinstance(v, float):
+        return f"{v:.3f}"
+    return str(v)
+
+
+def append_row(values: Mapping[str, Any], ts: datetime | None = None) -> Path:
+    """Hängt eine Messzeile an die Monats-CSV an. Legt Verzeichnis + Header an,
+    richtet sich bei vorhandener Datei nach deren Spaltenreihenfolge."""
+    ts = ts or datetime.now()
+    path = _month_file(ts.date())
+    path.parent.mkdir(parents=True, exist_ok=True)
+
+    row = {"timestamp": ts.isoformat(timespec="seconds")}
+    row.update({k: _fmt_csv(v) for k, v in values.items()})
+
+    if path.exists() and path.stat().st_size > 0:
+        with path.open("r", encoding="utf-8") as f:
+            header = f.readline().strip()
+        cols = header.split(",") if header else ["timestamp", *sorted(values.keys())]
+        with path.open("a", encoding="utf-8", newline="") as f:
+            w = csv.DictWriter(f, fieldnames=cols, extrasaction="ignore")
+            w.writerow({c: row.get(c, "") for c in cols})
+    else:
+        cols = ["timestamp", *sorted(values.keys())]
+        with path.open("w", encoding="utf-8", newline="") as f:
+            w = csv.DictWriter(f, fieldnames=cols)
+            w.writeheader()
+            w.writerow(row)
+
+    print(f'{path = }')
+    return path
 
 
 def aggregate(df: pd.DataFrame, freq: str = "H") -> pd.DataFrame:

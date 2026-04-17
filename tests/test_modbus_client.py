@@ -10,11 +10,11 @@ from src.registers import by_key
 
 
 def _float_registers(value: float) -> list[int]:
-    """Pack float in zwei 16-bit Register (big-endian IEEE-754)."""
+    """Pack float in zwei 16-bit Register — IDM-Konvention: Low-Word zuerst."""
     b = struct.pack(">f", value)
     hi = (b[0] << 8) | b[1]
     lo = (b[2] << 8) | b[3]
-    return [hi, lo]
+    return [lo, hi]
 
 
 class _FakeResponse:
@@ -57,26 +57,29 @@ def modbus(monkeypatch, fake_tcp_client):
 
 def test_read_float(modbus):
     c, fake = modbus
-    fake.read_holding_registers.return_value = _FakeResponse(
+    # at_aktuell (access="R") → FC 04 Input Register
+    fake.read_input_registers.return_value = _FakeResponse(
         registers=_float_registers(12.5)
     )
     reg = by_key("at_aktuell")  # addr 1000
     value = c.read(reg)
     assert value == pytest.approx(12.5)
-    fake.read_holding_registers.assert_called_once()
-    call = fake.read_holding_registers.call_args
+    fake.read_input_registers.assert_called_once()
+    call = fake.read_input_registers.call_args
     assert _arg(call, "address", 0) == 1000
 
 
 def test_read_uint(modbus):
     c, fake = modbus
-    fake.read_holding_registers.return_value = _FakeResponse(registers=[1])
+    # wp_modus @ 1501 ist access="R" → FC 04
+    fake.read_input_registers.return_value = _FakeResponse(registers=[1])
     reg = by_key("wp_modus")
     assert c.read(reg) == 1
 
 
 def test_read_int_negative(modbus):
     c, fake = modbus
+    # bivalenzpunkt_1 @ 2146 ist access="RW" → FC 03
     fake.read_holding_registers.return_value = _FakeResponse(registers=[0xFFFF - 100 + 1])
     reg = by_key("bivalenzpunkt_1")  # dtype=int
     assert c.read(reg) == -100
@@ -91,14 +94,15 @@ def test_read_coil(modbus):
 
 def test_read_error_raises(modbus):
     c, fake = modbus
-    fake.read_holding_registers.return_value = _FakeResponse(is_error=True)
+    # at_aktuell ist access="R" → FC 04
+    fake.read_input_registers.return_value = _FakeResponse(is_error=True)
     with pytest.raises(ModbusError):
         c.read(by_key("at_aktuell"))
 
 
 def test_read_many_batches(modbus):
     c, fake = modbus
-    # Verschiedene Register → unterschiedliche Response-Sets
+    # Beide Register sind access="R" → FC 04
     responses = {
         1000: _FakeResponse(registers=_float_registers(5.0)),
         1501: _FakeResponse(registers=[1]),
@@ -107,7 +111,7 @@ def test_read_many_batches(modbus):
     def side_effect(address, count=1, device_id=1):
         return responses[address]
 
-    fake.read_holding_registers.side_effect = side_effect
+    fake.read_input_registers.side_effect = side_effect
     regs = [by_key("at_aktuell"), by_key("wp_modus")]
     result = c.read_many(regs)
     assert result["at_aktuell"] == pytest.approx(5.0)

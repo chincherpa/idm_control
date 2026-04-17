@@ -20,14 +20,16 @@ def _make_tcp_client(host: str, port: int, timeout: float):
 def _registers_to_float(regs: list[int]) -> float:
     if len(regs) != 2:
         raise ModbusError(f"FLOAT braucht 2 Register, got {len(regs)}")
-    packed = struct.pack(">HH", regs[0], regs[1])
+    # IDM Navigator sends Low-Word first: regs = [lo, hi]
+    packed = struct.pack(">HH", regs[1], regs[0])
     return struct.unpack(">f", packed)[0]
 
 
 def _float_to_registers(value: float) -> list[int]:
     packed = struct.pack(">f", value)
     hi, lo = struct.unpack(">HH", packed)
-    return [hi, lo]
+    # IDM Navigator expects Low-Word first
+    return [lo, hi]
 
 
 def _word_to_int(value: int) -> int:
@@ -90,9 +92,16 @@ class ModbusClient:
             return bool(resp.bits[0])
 
         count = 2 if reg.dtype == "float" else 1
-        resp = self._client.read_holding_registers(
-            reg.addr, count=count, device_id=self.unit
-        )
+        # RO-Messwerte (access="R") liegen als Input Register (FC 04) vor,
+        # Sollwerte/Betriebsarten (access="RW") als Holding Register (FC 03).
+        if reg.access == "R":
+            resp = self._client.read_input_registers(
+                reg.addr, count=count, device_id=self.unit
+            )
+        else:
+            resp = self._client.read_holding_registers(
+                reg.addr, count=count, device_id=self.unit
+            )
         if resp.isError():
             raise ModbusError(f"Read Fehler bei {reg.key}@{reg.addr}")
 

@@ -8,7 +8,7 @@ import streamlit as st
 
 from src.modbus_client import ModbusClient, ModbusError
 from src.registers import readable, writable, by_group
-from src.history import load_month, load_range
+from src.history import append_row, load_month, load_range
 from src.settings_diff import PendingStore, commit_all
 
 
@@ -47,8 +47,13 @@ def refresh_live() -> None:
             except ModbusError:
                 values[reg.key] = None
         st.session_state.live_values = values
-        st.session_state.last_live_read_ts = datetime.now()
+        ts = datetime.now()
+        st.session_state.last_live_read_ts = ts
         st.session_state.connection_error = None
+        # In Monats-CSV loggen und Historie-Cache invalidieren
+        append_row(values, ts=ts)
+        load_month.clear()
+        load_range.clear()
     except ModbusError as e:
         st.session_state.connection_error = str(e)
         # Cache invalidieren, damit beim nächsten Mal neu verbunden wird
@@ -259,11 +264,19 @@ else:
         # Numerisch (float, uint, int)
         step = 0.1 if reg.dtype == "float" else 1
         fmt = "%.1f" if reg.dtype == "float" else "%d"
+        min_v = (float(reg.min) if reg.dtype == "float" else int(reg.min)) if reg.min is not None else None
+        max_v = (float(reg.max) if reg.dtype == "float" else int(reg.max)) if reg.max is not None else None
+        raw_value = float(current) if reg.dtype == "float" else int(current)
+        widget_value = raw_value
+        if min_v is not None and widget_value < min_v:
+            widget_value = min_v
+        if max_v is not None and widget_value > max_v:
+            widget_value = max_v
         new_value = st.number_input(
             f"{reg.label}{(' [' + reg.unit + ']') if reg.unit else ''} (aktuell: {current})",
-            value=float(current) if reg.dtype == "float" else int(current),
-            min_value=(float(reg.min) if reg.dtype == "float" else int(reg.min)) if reg.min is not None else None,
-            max_value=(float(reg.max) if reg.dtype == "float" else int(reg.max)) if reg.max is not None else None,
+            value=widget_value,
+            min_value=min_v,
+            max_value=max_v,
             step=step,
             format=fmt,
             key=widget_key,
@@ -281,13 +294,17 @@ else:
             store.discard(reg.key)
 
     groups_ordered = ["System", "Heizkreis A", "Kühlen HK A", "Bivalenz/Solar", "Coils"]
+    settings_cols = st.columns(3)
+    col_idx = 0
     for group in groups_ordered:
         regs_in_group = [r for r in writable() if r.group == group]
         if not regs_in_group:
             continue
-        with st.expander(f"📋 {group}", expanded=(group == "Heizkreis A")):
-            for reg in regs_in_group:
-                _render_setting(reg)
+        with settings_cols[col_idx % 3]:
+            with st.expander(f"📋 {group}", expanded=(group == "Heizkreis A")):
+                for reg in regs_in_group:
+                    _render_setting(reg)
+        col_idx += 1
 
 st.divider()
 
