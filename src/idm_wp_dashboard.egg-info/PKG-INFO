@@ -1,0 +1,12 @@
+Metadata-Version: 2.4
+Name: idm-wp-dashboard
+Version: 0.1.0
+Summary: Streamlit-Dashboard für IDM Terra ML 6 Complete (Navigator 1.7)
+Requires-Python: >=3.11
+Requires-Dist: streamlit>=1.37
+Requires-Dist: pymodbus<4.0,>=3.6
+Requires-Dist: pandas>=2.2
+Requires-Dist: plotly>=5.22
+Provides-Extra: dev
+Requires-Dist: pytest>=8.0; extra == "dev"
+Requires-Dist: pytest-cov>=5.0; extra == "dev"

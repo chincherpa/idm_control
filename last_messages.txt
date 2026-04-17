@@ -1,0 +1,18 @@
+Fertig. Aus den 45 Screenshots konnten 47 von 67 Fragen beantwortet werden. Hier die wichtigsten Erkenntnisse:
+
+Sofort handeln (rot):
+
+Puffer läuft auf Fixwert 40°C – keine Witterungsführung. Das ist der größte COP-Killer. Auf witterungsgeführte Regelung umstellen.
+Legionellenschutz nicht konfiguriert – Legionellenfunktion: Keine in den Vorrangladungs-Einstellungen. Aktivieren (1×/Woche 60°C via E-Heizstab).
+
+Prüfen (gelb):
+3. Heizkurve 0,55 – nach Umstellung auf Witterungsführung iterativ absenken
+4. Max. Kompressorleistung auf 80% gedrosselt – absichtlich?
+5. PV via S0 statt SG-Ready – PV Peak Power im Navigator (3,7 kW) stimmt nicht mit tatsächlicher Anlage (4,5 kWp) überein
+
+Gut (grün):
+
+E-Heizstab nur <1 % Laufzeit → Bivalenzpunkt –10°C passt
+Taktbetrieb ø 27 Min/Zyklus → kein Problem
+myControl ist entgegen ursprünglicher Angabe bereits aktiv verbunden
+Noch offen: A8 (Normheizlast), B4 (hydraulischer Abgleich), G3/G6/G7 (Nutzungsverhalten)

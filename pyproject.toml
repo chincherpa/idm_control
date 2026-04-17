@@ -1,0 +1,22 @@
+[project]
+name = "idm-wp-dashboard"
+version = "0.1.0"
+description = "Streamlit-Dashboard für IDM Terra ML 6 Complete (Navigator 1.7)"
+requires-python = ">=3.11"
+dependencies = [
+    "streamlit>=1.37",
+    "pymodbus>=3.6,<4.0",
+    "pandas>=2.2",
+    "plotly>=5.22",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8.0", "pytest-cov>=5.0"]
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-v"

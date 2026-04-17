@@ -1,0 +1,7 @@
+[server]
+headless = false
+runOnSave = true
+
+[theme]
+base = "dark"
+primaryColor = "#00A8E8"

@@ -1,0 +1,740 @@
+                                                      Technische Unterlage
+
+                                                               Installationsanleitung
+
+                                  IDM Navigator mit
+                                  MODBUS TCP
+
+812049_Rev.1 - Originalanleitung  Wärmepumpen mit Frischwassertechnik
+
+                                  w w w.idm- energie.com  DIE ENERGIEFAMILIE
+        1 .I n h a l t                                                           DIE ENERGIEFAMILIE
+
+1                                                                                          3
+
+          1. ALLGEMEINE INFORMATIONEN                                                        3
+                                                                                             3
+2       1.1. Allgemeine Informationen
+                                                                                           4
+        1.2. Allgemeines zur Netzwerkinstallation
+                                                                                             4
+3       2. INSTALLATION                                                                      4
+                                                                                             5
+        2.1. Beschreibung
+                                                                                           7
+4       2.2. Installation der Wärmepumpe an das Netzwerk
+                                                                                           15
+        2.3. Konfiguration für Zugriff auf die Wärmepumpe über Lokales Netzwerk
+
+5       3. PARAMETERLISTE
+
+        3.1. Datentypen
+
+6
+
+7
+
+8
+
+9
+
+10
+
+11
+
+12
+
+13
+
+Inhalt
+
+        2                              IDM Navigator MODBUS TCP                  (C) IDM ENERGIESYSTEME GMBH
+DIE ENERGIEFAMILIE                                    1. Allgemeine Informationen
+
+1.1. Allgemeine Informationen                                                                                                                           1
+
+                                                                                                                                                                              2
+Lesen Sie diese Unterlagen bitte aufmerksam durch.
+
+Sie enthalten wichtige Hinweise für die korrekte In-
+
+stallation und den funktionellen Betrieb der Anlage.                                           3
+
+                                                                                               4
+
+1.2. Allgemeines zur Netzwerkinstallation
+                                                                                                                                                                              5
+
+In dieser Anleitung sind nur einige Möglichkeiten
+
+zum Einbinden der Wärmepumpe in ein Netzwerk                                                   6
+
+dargestellt. Die Einbindung der Wärmepumpe in ein
+
+Netzwerk kann auch über andere Varianten erfolgen.
+                                                                                                                                                                              7
+
+Für die Einbindung der Wärmepum-                                                               8
+
+pe in ein Netzwerk, sind Kenntnisse
+
+auf dem Gebiet Netzwerktechnik                                                                 9
+
+notwendig. Sollten Sie nicht über die
+
+notwendigen Kenntnisse verfügen, empfehlen
+
+wir Ihnen die Hilfe eines Netzwerktechnikers in                                                10
+
+Anspruch zu nehmen.
+
+                                                                                               11
+
+                                                                                               12
+
+                                                                                               13
+
+allgemeine Hinweise für den Betrieb der               allgemeine Hinweise für die Montage der  Allgemeine Informationen
+Wärmepumpe.                                           Wärmepumpe.
+
+Wichtige Hinweise zu Montage und                      Raum für die Kundendienst-
+Betrieb der Wärmepumpe. Diese sind                    telefonnummer
+unbedingt einzuhalten!
+
+(C) IDM ENERGIESYSTEME GMBH    IDM Navigator MODBUS TCP                           3
+              2. Installation                                             DIE ENERGIEFAMILIE
+
+1
+            2.1. Beschreibung
+
+2             Über den IDM Navigator kann eine MODBUS TCP
+
+              Anbindung realisiert werden.
+
+3
+
+              Dazu wird ein Anschluss der Wärmepumpe an einem
+
+4             LAN Netzwerk benötigt.
+
+5
+
+6
+
+7
+
+              2.2. Installation der Wärmepumpe an das
+
+8                Netzwerk
+
+9             Um die Wärmepumpe in ein Netzwerk einzubin-
+
+              den, muss die Navigator Hauptplatine mittels eines
+
+              bauseits vorhandenen Netzwerkkabels mit einem
+
+10            ebenfalls bauseits vorhandenen Switch, Hub oder
+
+              Router verbunden werden. Auch eine direkte Verbin-
+
+11            dung zwischen Wärmepumpe und Computer mittels
+
+              ausgekreuztem Netzwerkkabel ist möglich.
+
+12               Vor der Installation des Netzwerkka-
+
+                 bels an die Navigator Hauptplatine
+
+13               muss die Anlage stromlos geschalten
+
+                 werden!
+
+              Das Netzwerkkabel wird an der Navigator Haupt-        Buchse LAN X33 auf der
+              platine (Buchse LAN X33) angesteckt und durch die      Navigator Hauptplatine
+              Durchführung für Fühlerkabel aus dem Schaltschrank
+              herausgeführt. Die zweite Seite des Netzwerkkabels        Das Netzwerkkabel darf keinesfalls
+              wird am bauseits vorhandenen Switch, Hub oder             an einer anderen Buchse angesteckt
+              Router eingesteckt.                                       werden, da es ansonsten zu einer
+                                                                        Zerstörung der Navigator-Hauptplati-
+Installation                                                            ne kommen kann.
+
+              ­ Die gelbe LED (1) an der Buchse leuchtet, sobald    1  2
+                 eine Verbindung zu einem Netzwerk, Switch, Hub
+                 o.ä. vorhanden ist.
+
+              ­ Die grüne LED (2) an der Buchse blinkt, sobald ein
+                 Datenaustausch stattfindet.
+
+              4                             IDM Navigator MODBUS TCP   (C) IDM ENERGIESYSTEME GMBH
+DIE ENERGIEFAMILIE                                                                           Installation
+
+2.3. Konfiguration für Zugriff auf die Wär-                                                                                 1
+       mepumpe über Lokales Netzwerk                                                                                        2
+                                                                                                                            3
+Um die Wärmepumpe für den Zugang über ein                                                                                   4
+Lokales Netzwerk zu konfigurieren, müssen an der                                                                            5
+Navigator Regelung der Wärmepumpe die Local IP                                                                              6
+und die Subnetmask eingegeben werden. Das Stan-                                                                             7
+dardgateway wird bei einem lokalen Netzwerk nicht                                                                           8
+berücksichtigt und kann deshalb einen beliebigen                                                                            9
+Wert erhalten. Die Werte werden wie nachfolgend                                                                            10
+beschrieben eingestellt.                                                                                                   11
+                                                                                                                           12
+                                                    Switch / Router                                                        13
+
+                                                                          WLAN Access Point
+
+                     Zugriff auf Wärmepumpe über lokales Netzwerk
+
+Im Hauptmenü über die Pfeiltasten den Menüpunkt
+,,Information" markieren. Mit der rechten Auswahltas-
+te (enter) bestätigen.
+
+                                                                                                Installation
+
+(C) IDM ENERGIESYSTEME GMBH  IDM Navigator MODBUS TCP                                        5
+      I2ns.taIllnatisontallation                                       DIE ENERGIEFAMILIE
+
+1
+
+2             Mit den Pfeiltasten den Punkt ,,Netzwerkeinstellung"
+
+              markieren. Mit der Auswahltaste (enter) auswählen.
+
+3
+
+4
+
+5
+
+6             Die rechte Funktionstaste (ändern) drücken. Der Cur-
+
+              sor springt auf die erste 3-stellige Zahl der Local IP.
+
+7
+
+8
+
+9
+
+              Mit den Pfeiltasten (hoch/runter) die erste 3-stellige
+
+10            Zahl der Local IP einstellen. Mit der rechten Funk-
+
+              tionstaste () auf die nächste 3-stellige Zahl
+
+11            wechseln und diese wiederum mit den Pfeiltasten
+
+              (hoch/runter) einstellen. Vorgang wiederholen, bis
+
+             sämtliche 3-stelligen Zahlen eingestellt sind.
+12
+
+13
+
+             Nach erreichen der letzten 3-stelligen Zahl für das
+             Standardgateway erhält die rechte Funktionstaste
+             die Funktion ,,speichern". Durch Drücken der rechten
+             Funktionstaste werden die eingegebenen Adressen
+             gespeichert.
+
+Installation     Die in diesem Beispiel angegebenen Werte für Local IP, Subnetmask und Standardga-
+                 teway sind nur Beispielwerte und müssen nicht mit den tatsächlich benötigten Werten
+                 des vorhandenen Netzwerkes übereinstimmen.
+
+                 Modbus TCP kommuniziert über den TCP-Port 502.
+                 Modbus TCP und myIDM funktionieren parallel, wenn dasselbe Netzwerk und dieselbe
+                 IP-Adresse verwendet wird!
+
+              6                   IDM Navigator MODBUS TCP             (C) IDM ENERGIESYSTEME GMBH
+(C) IDM ENERGIESYSTEME GMBH  NAVIGATOR - MODBUS TCP Kommunikation                                                                                                                                                             DIE ENERGIEFAMILIE
+                             Stand: 13.06.2016
+                             Softwareversion: ab N1.7v bzw. N1.7MLg
+
+                             n Adresse DEZ Adresse           Datatype Access                                           Parameter MIN-  MAX-  Default- Einheit
+                                                        HEX                                                            Regelung Wert   Wert  Wert
+
+                             04 - READ INPUT REGISTER                                                                                                      [°C]
+                                                                                                                                                           [°C]
+                             1 1000   3E8                    FLOAT RO         Außentemperatur                                                              [°C]
+                                                             FLOAT RO         Wärmepumpen Vorlauftemperatur                                                [°C]
+                             2 1002   3EA                    FLOAT RO         HGL Vorlauftemperatur                                                        [°C]
+                                                             FLOAT RO         Wärmequellenaustrittstemperatur                                              [°C]
+                             3 1004   3EC                    FLOAT RO         Wärmepumpen Rücklauftemperatur / Wärme-
+                                                                              speichertemperatur
+                             4 1006   3EE                    FLOAT RO         Kältespeichertemperatur
+                                                             FLOAT RO         Trinkwassererwärmertemperatur
+IDM Navigator MODBUS TCP     5 1008   3F0                    FLOAT RO         Frischwasserzapftemperatur
+                                                             FLOAT RO         Heizkreis A Vorlauftemperatur
+                             6 1010   3F2                    FLOAT RO         Heizkreis B Vorlauftemperatur                                                                                                             [°C]
+                             7 1012   3F4                    FLOAT RO         Heizkreis C Vorlauftemperatur                                                                                                             [°C]
+                             8 1014   3F6                    FLOAT RO         Heizkreis D Vorlauftemperatur                                                                                                             [°C]
+                             9 1016   3F8                    FLOAT RO         Heizkreis E Vorlauftemperatur                                                                                                             [°C]
+                             10 1018  3FA                    FLOAT RO         Heizkreis F Vorlauftemperatur                                                                                                             [°C]
+                             11 1020  3FC                    FLOAT RO         Heizkreis G Vorlauftemperatur                                                                                                             [°C]
+                             12 1022  3FE                    FLOAT RO         Heizkreis A Raumgerät                                                                                                                     [°C]
+                             13 1024  400                    FLOAT RO         Heizkreis B Raumgerät                                                                                                                     [°C]
+                             14 1026  402                    FLOAT RO         Heizkreis C Raumgerät                                                                                                                     [°C]
+                             15 1028  404                    FLOAT RO         Heizkreis D Raumgerät                                                                                                                     [°C]
+                             16 1030  406                    FLOAT RO         Heizkreis E Raumgerät                                                                                                                     [°C]
+                             17 1032  408                    FLOAT RO         Heizkreis F Raumgerät                                                                                                                     [°C]
+                             18 1034  40A                                                                                                      3. Parameterliste                                                        [°C]
+                             19 1036  40C                                                                                                                                                                               [°C]
+                             20 1038  40E                                                                                                                                                                              1[°C]
+                             21 1040  410                                                                                                                                                                   2           [°C]
+                                                                                                                                                                                                3
+7                                                                                                                                                                                    4
+                                                                                                                                                                         5
+                                      Parameterliste                                                                                                          6
+                                                                                                                                                  7
+                                                                                                                                       8
+                                                                                                                           9
+                                                                                                                10
+                                                                                                    11
+                                                                                         12
+                                                                              13
+                                      Parameterliste                                                                                           P3ar.amPetaerrliastme eterliste
+
+8                            n Adresse DEZ Adresse           Datatype Access                                                                                                                                           1ParameterMIN-MAX-Default-Einheit
+                                                        HEX                                                                                                                                                 2RegelungWertWertWert
+                                                                                                                                                                                                3                       [°C]
+                                      412                    FLOAT RO                                                                                                                4                                  [°C]
+                                                             FLOAT RO                                                                                                    5                                              [% r.F.]
+                                                             FLOAT RO                                                                                         6                                                         [°C]
+                                                             FLOAT RO                                                                             7                                                                     [°C]
+                                                             FLOAT RO                                                                  8                                                                                [°C]
+                                                             FLOAT RO                                                      9                                                                                            [°C]
+                                                             FLOAT RO                                           10                                                                                                      [°C]
+                                                             FLOAT RO                               11                                                                                                                  [°C]
+                                                             FLOAT RO                    12
+                                                                              13
+                             22 1042                         FLOAT RO         Heizkreis G Raumgerät
+                                                             FLOAT RO         Heissgastemperatur
+                             23 1044  414                    FLOAT RO         Feuchtesensor
+                                                             FLOAT RO         Luftansaugtemperatur
+                             24 1046  416                    FLOAT RO         Luftwärmetauschertemperatur
+                                                                              Solar Kollektortemperatur
+                             25 1048  418                    FLOAT RO         Solar Ladetemperatur
+                                                                              Solar Kollektorrücklauftemperatur
+                             26 1050  41A                    FLOAT RO         Solar Wärmequellenreferenztemperatur / Pool-
+                                                             FLOAT RO         temperatur
+                             27 1052  41C                    FLOAT RO         Gemittelte Aussentemperatur
+                                                                              Wärmequelleneintritsstemperatur
+                             28 1054  41E                    FLOAT RO         IDm Systemkühlung - Ladefühler Kühlen
+                                                             FLOAT RO         IDM Systemkühlung - Rückkühlfühler
+                             29 1056  420                                     Wärmemenge Wärmepumpenvorlauf
+                                                             FLOAT RO         (bei Navigator 1.0)
+IDM Navigator MODBUS TCP     30 1058  422                    FLOAT RO         Wärmemenge HGL-Vorlauf
+                                                                              (bei Navigator 1.0)
+                             31 1060  424                                     Wärmemenge Momentanleistung                                                    [°C]
+                             32 1062  426                                     Wärmemenge Solar                                                               [°C]
+                             33 1064  428                                     Wärmemenge gesamt                                                              [°C]
+                             34 1066  42A                                     (bei Navigator 1.0)                                                            [°C]
+                             35 1068  42C                                     Wärmemenge Heizen gesamt                                                       kW
+                                                                              Wärmemenge HGL gesamt
+                             36 1070  42E                                     (bei Navigator 1.0)                                                            kW
+                                                                              Wärmemenge Kühlen gesamt
+                             37 1072  430                                     Wärmemenge Solar gesamt                                                        kW
+                                                                                                                                                             kW
+                             38 1074  432                                                                                                                    kWh
+
+                             39 1076  434
+
+(C) IDM ENERGIESYSTEME GMBH  40 1078  436                                                                                                                    kWh
+                                                                                                                                                             kWh
+                             41 1080  438
+
+                             42 1082  43A                                                                                                                    kWh                                                                  DIE ENERGIEFAMILIE
+                             43 1084  43C                                                                                                                    kWh
+(C) IDM ENERGIESYSTEME GMBH  n Adresse DEZ Adresse           Datatype Access                                             Parameter MIN-  MAX-  Default- Einheit  DIE ENERGIEFAMILIE
+                                                        HEX                                                              Regelung Wert   Wert  Wert
+
+                             44 1086  43E                    FLOAT RO         Summe Durchflussmengenzähler Grundwasser-
+                                                             FLOAT RO         pumpe
+                             45 1088  440                                     (bei TERRA SW Max mit Navigator 1.7
+                                                                              Betriebsstundenzähler Wärmequellenpumpe
+                                                                              (bei Grundwasseranlagen)
+
+                             46 1500  5DC                    UCHAR RO         Aktuelle Störungsnummer                    0               8
+                             47 1501  5DD                    UCHAR RO         Betriebsart Wärmepumpe
+                                                                              0 ... AUS
+IDM Navigator MODBUS TCP     48 1502  5DE                    UCHAR RO         1 ... Heizen                               0               2
+                             49 1503  5DF                    UCHAR RO         2 ... Kühlen
+                                                                              4 ... Vorrang                              0               2
+                             50 1504  5E0                    UCHAR RO         8 ... Abtauen
+                             51 1505  5E1                    UCHAR RO         Status Heizkreis A                         0               2
+                             52 1506  5E2                    UCHAR RO         Status Heizkreis A
+                             53 1507  5E3                    UCHAR RO         (kein Heizkreis B bei Navigator 1.7)       0               2
+                             54 1508  5E4                    UCHAR RO         Status Heizkreis C
+                             55 1509  5D5                    UCHAR RO         Status Heizkreis D                         0               2
+                                                                              Status Heizkreis E
+                             56 1510  5D6                    UCHAR RO         Status Heizkreis F                         0               2
+                             57 1511  5E7                    UCHAR RO         Status Heizkreis G
+                             58 1512  5E8                    UCHAR RO         Status Verdichter 1                        0               2
+                             59 1513  5E9                    UCHAR RO         0 ... Aus
+                                                                              1 ... Ein                                  0               1
+
+                                                                              Status Verdichter 2 - siehe 1509 DEZ       0               1
+                                                                              Status Verdichter 3 - siehe 1509 DEZ
+                                                                              Status Verdichter 4 - siehe 1509 DEZ       0               1
+                                                                              Status Ladepumpe
+                                                                              0 ... Aus
+                                                                              1 ... Betrieb
+                                                                              2 ... Störung
+                                                                                                                                                                                                    Parameterliste01
+
+                                                                                                                                                                                                                       102
+                                                                                                                                                                                                            2
+9                                                                                                                                                                                               3
+                                                                                                                                                                                     4
+                                      Parameterliste                                                                                                                     5
+                                                                                                                                                              6
+                                                                                                                                                  7
+                                                                                                                                       8
+                                                                                                                           9
+                                                                                                                10
+                                                                                                    11
+                                                                                         12
+                                                                              13
+                                      Parameterliste                                                                                           P3ar.amPetaerrliastme eterliste
+
+10                           n Adresse DEZ Adresse           Datatype Access                                                                                                                                           1ParameterMIN-MAX-Default- Einheit
+                                                        HEX                                                                                                                                                 2RegelungWertWertWert
+                                                                                                                                                                                                30
+                             60 1514  5EA                    UCHAR RO         Status Wärmequellenpumpe                                                                               42
+                                                                              siehe 1513 DEZ                                                                             50
+                                                                                                                                                              6
+                             61 1515  5EB                    UCHAR RO         Status Zwischenkreispumpe                                           702
+                                                                              siehe 1513 DEZ                                           8
+                                                                                                                           9              0
+                             62 1516                                                                            10
+                                                                                                    11                                    0
+                                                                                         12                                               0
+                                                                              13                                                          0
+                                      5EC                    UCHAR RO         Status ISC Kältespeicherpumpe                               0     2
+                                                                              siehe 1513 DEZ                                              0
+                                                                                                                                          0
+                             63 1517  5ED                    UCHAR RO         Status ISC Rückkühlpumpe                                    0     2
+                                                                              siehe 1513 DEZ
+
+                             64 1518  5EE                    UCHAR RO         Anzahl laufende Verdichterstufen Heizen gesamt                    12
+                                                                                                                                                12
+                             65 1519  5EF                    UCHAR RO         Anzahl laufende Verdichterstufen Kühlen gesamt                    12
+                                                                                                                                                8
+IDM Navigator MODBUS TCP     66 1520  5F0                    UCHAR RO         Anzahl laufende Verdichterstufen Vorrang gesamt                   17
+                                                                                                                                                3
+                             67 1521  5F1                    UCHAR RO         Betriebsart Kaskade                                               8
+
+                             68 1522  5F2                    UCHAR RO         Betriebsart Solar
+
+                             69 1523  5F3                    UCHAR RO         Smart Grid Status
+
+                             70 1524  5F4                    UCHAR RO         IDM Systemkühlung (ISC) Modus
+
+                             03/06 - READ/WRITE HOLDING REGISTER
+
+                             1 2000   7D0                    UCHAR RW         Betriebsart System                               PROG0      0     3     1
+                                                                              0 ... System AUS
+                             2 2002   7D2                    UCHAR RW         1 ... Automatik                                  HKA01      0     4     1
+                                                                              2 ... Nur Warmwasser
+(C) IDM ENERGIESYSTEME GMBH  3 2004   7D4                    UCHAR RW         3 ... Einmalige Brauchwasserladung               HKB01      0     4     1                 DIE ENERGIEFAMILIE
+                                                             UCHAR RW         Betriebsart Heizkreis A
+                             4 2006   7D6                                     0 ... AUS                                        HKC01      0     4     1
+                                                                              1 ... Zeitprogramm
+                                                                              2 ... Normal
+                                                                              3 ... ECO
+                                                                              4 ... Manuel Heizen
+                                                                              Betriebsart Heizkreis B
+                                                                              siehe 2002 DEZ
+                                                                              Betriebsart Heizkreis C
+                                                                              siehe 2002 DEZ
+(C) IDM ENERGIESYSTEME GMBH  n Adresse DEZ Adresse           Datatype Access                                                Parameter  MIN-  MAX-  Default-  Einheit  DIE ENERGIEFAMILIE
+                                                        HEX                                                                 Regelung   Wert  Wert  Wert
+                                                                                                                            HKD01      0
+                             5 2008   7D8                    UCHAR RW         Betriebsart Heizkreis D                                        4     1
+                                                                              siehe 2002 DEZ                                HKE01      0
+                             6 2010   7DA                    UCHAR RW         Betriebsart Heizkreis E                                        4     1
+                                                                              siehe 2002 DEZ                                HKF01      0
+                             7 2012   7DC                    UCHAR RW         Betriebsart Heizkreis F                                        4     1
+                                                                              siehe 2002 DEZ                                HKG01      0
+                             8 2014   7DE                    UCHAR RW         Betriebsart Heizkreis G                                        4     1
+                                                                              siehe 2002 DEZ                                HKA04      15
+                             9 2016   7E0                    FLOAT RW         Raumsolltemperatur Heizen Normal Heizkreis A  HKB04      15    30    22        [°C]
+                                                             FLOAT RW         Raumsolltemperatur Heizen Normal Heizkreis B  HKC04      15
+                             10 2018  7E2                    FLOAT RW         Raumsolltemperatur Heizen Normal Heizkreis C  HKD04      15    30    22        [°C]
+                                                             FLOAT RW         Raumsolltemperatur Heizen Normal Heizkreis D  HKE04      15
+IDM Navigator MODBUS TCP     11 2020  7E4                    FLOAT RW         Raumsolltemperatur Heizen Normal Heizkreis E  HKF04      15    30    22        [°C]
+                                                             FLOAT RW         Raumsolltemperatur Heizen Normal Heizkreis F  HKG04      15
+                             12 2022  7E6                    FLOAT RW         Raumsolltemperatur Heizen Normal Heizkreis G  HKA05      10    30    22        [°C]
+                                                             FLOAT RW         Raumsolltemperatur Heizen ECO Heizkreis A     HKB05      10
+                             13 2024  7E8                    FLOAT RW         Raumsolltemperatur Heizen ECO Heizkreis B     HKC05      10    30    22        [°C]
+                                                             FLOAT RW         Raumsolltemperatur Heizen ECO Heizkreis C     HKD05      10
+                             14 2026  7EA                    FLOAT RW         Raumsolltemperatur Heizen ECO Heizkreis D     HKE05      10    30    22        [°C]
+                                                             FLOAT RW         Raumsolltemperatur Heizen ECO Heizkreis E     HKF05      10
+                             15 2028  7EC                    FLOAT RW         Raumsolltemperatur Heizen ECO Heizkreis F     HKG05      10    30    22        [°C]
+                                                             FLOAT RW         Raumsolltemperatur Heizen ECO Heizkreis G     HKA10      0,1
+                             16 2030  7EE                    FLOAT RW         Heizkurve Heizkreis A                         HKB10      0,1   25    18        [°C]
+                                                             FLOAT RW         Heizkurve Heizkreis B                         HKC10      0,1
+                             17 2032  7F0                    FLOAT RW         Heizkurve Heizkreis C                         HKD10      0,1   25    18        [°C]
+                                                             FLOAT RW         Heizkurve Heizkreis D                         HKE10      0,1
+                             18 2034  7F2                    FLOAT RW         Heizkurve Heizkreis E                                          25    18        [°C]
+
+                             19 2036  7F4                                                                                                    25    18        [°C]
+
+                             20 2038  7F6                                                                                                    25    18        [°C]
+
+                             21 2040  7F8                                                                                                    25    18        [°C]
+
+                             22 2042  7FA                                                                                                    25    18        [°C]
+
+                             23 2044  7FC                                                                                                    3,5   0,8
+
+                             24 2046  7FE                                                                                                    3,5   0,8
+
+                             25 2048  800                                                                                                                                                           Parameterliste3,50,8
+
+                             26 2050  802                                                                                                                                                                              13,50,8
+                                                                                                                                                                                                            2
+                             27 2052  804                                                                                                                                                       33,50,8
+                                                                                                                                                                                     4
+11                                                                                                                                                                       5
+                                                                                                                                                              6
+                                      Parameterliste                                                                                              7
+                                                                                                                                       8
+                                                                                                                           9
+                                                                                                                10
+                                                                                                    11
+                                                                                         12
+                                                                              13
+                                      Parameterliste                                                                                           P3ar.amPetaerrliastme eterliste
+
+12                           n Adresse DEZ Adresse           Datatype Access                                                                                                                                           1ParameterMIN-MAX-Default-Einheit
+                                                        HEX                                                                                                                                                 2RegelungWertWertWert
+                                                                                                                                                                                                3HKF100,13,5            0,8       [°C]
+                             28 2054  806                                                                                                                                            4HKG100,13,5                       0,8       [°C]
+                                                                                                                                                                         5HKA08050                                      25        [°C]
+                                                                                                                                                              6HKB08050                                                 25        [°C]
+                                                                                                                                                  7HKC08050                                                             25        [°C]
+                                                                                                                                       8HKD08050                                                                        25        [°C]
+                                                                                                                           9HKE08      0     50                                                                         25        [°C]
+                                                                                                                10          HKF08      0     50                                                                         25        [°C]
+                                                                                                    11                      HKG08      0     50                                                                         25
+                                                                                         12                                 HKA03      20    90                                                                         45
+                                                                              13
+                             29 2056  808                    FLOAT RW         Heizkurve Heizkreis F                         HKB03      20
+                                                             FLOAT RW         Heizkurve Heizkreis G
+                             30 2058  80A                    UCHAR RW         Heizgrenze Heizkreis A                        HKC03      20
+                                                             UCHAR RW         Heizgrenze Heizkreis B
+                             31 2060  80C                    UCHAR RW         Heizgrenze Heizkreis C                        HKD03      20
+                                                             UCHAR RW         Heizgrenze Heizkreis D
+                             32 2062  80E                    UCHAR RW         Heizgrenze Heizkreis E                        HKE03      20
+                                                             UCHAR RW         Heizgrenze Heizkreis F
+                             33 2064  810                    UCHAR RW         Heizgrenze Heizkreis G                        HKF03      20
+                                                             UCHAR RW         Sollvorlauftemperatur Heizen Heizkreis A
+                             34 2066  812                                     gilt nur bei Konstantheizkreis                HKG03      20
+                                                             UCHAR RW         Sollvorlauftemperatur Heizen Heizkreis B
+                             35 2068  814                                     gilt nur bei Konstantheizkreis                HKA50      15
+                                                             UCHAR RW         Sollvorlauftemperatur Heizen Heizkreis C      HKB50      15
+IDM Navigator MODBUS TCP     36 2070  816                                     gilt nur bei Konstantheizkreis                HKC50      15
+                                                             UCHAR RW         Sollvorlauftemperatur Heizen Heizkreis D      HKD50      15
+                             37 2072  818                                     gilt nur bei Konstantheizkreis                HKE50      15
+                                                             UCHAR RW         Sollvorlauftemperatur Heizen Heizkreis E
+                             38 2074  81A                                     gilt nur bei Konstantheizkreis                                 90                                                                         45        [°C]
+                                                             UCHAR RW         Sollvorlauftemperatur Heizen Heizkreis F
+                             39 2076  81C                                     gilt nur bei Konstantheizkreis                                 90                                                                         45        [°C]
+                                                             UCHAR RW         Sollvorlauftemperatur Heizen Heizkreis G
+                             40 2078  81E                                     gilt nur bei Konstantheizkreis                                 90                                                                         45        [°C]
+                                                             FLOAT RW         Raumsolltemperatur Kühlen Normal Heizkreis A
+                             41 2080  820                    FLOAT RW         Raumsolltemperatur Kühlen Normal Heizkreis B                   90                                                                         45        [°C]
+                                                             FLOAT RW         Raumsolltemperatur Kühlen Normal Heizkreis C
+                             42 2082  822                    FLOAT RW         Raumsolltemperatur Kühlen Normal Heizkreis D                   90                                                                         45        [°C]
+                                                             FLOAT RW         Raumsolltemperatur Kühlen Normal Heizkreis E
+                             43 2084  824                                                                                                    90                                                                         45        [°C]
+
+(C) IDM ENERGIESYSTEME GMBH  44 2086  826                                                                                                    30    23                                                                             [°C]
+                             45 2088  828
+                             46 2090  82A                                                                                                    30    23                                                                             [°C]
+                             47 2092  82C
+                             48 2094  82E                                                                                                    30    23                                                                             [°C]
+
+                                                                                                                                             30    23                                                                             [°C]     DIE ENERGIEFAMILIE
+
+                                                                                                                                             30    23                                                                             [°C]
+(C) IDM ENERGIESYSTEME GMBH  n Adresse DEZ Adresse           Datatype Access                                                Parameter  MIN-  MAX-  Default- Einheit  DIE ENERGIEFAMILIE
+                                                        HEX                                                                 Regelung   Wert  Wert  Wert
+                                                                                                                            HKF50      15    30
+                             49 2096  830                    FLOAT RW         Raumsolltemperatur Kühlen Normal Heizkreis F  HKG50      15    30    23  [°C]
+                                                             FLOAT RW         Raumsolltemperatur Kühlen Normal Heizkreis G  HKA51      15    30
+                             50 2098  832                    FLOAT RW         Raumsolltemperatur Kühlen ECO Heizkreis A     HKB51      15    30    23  [°C]
+                                                             FLOAT RW         Raumsolltemperatur Kühlen ECO Heizkreis B     HKC51      15    30
+                             51 2100  834                    FLOAT RW         Raumsolltemperatur Kühlen ECO Heizkreis C     HKD51      15    30    25  [°C]
+                                                             FLOAT RW         Raumsolltemperatur Kühlen ECO Heizkreis D     HKE51      15    30
+                             52 2102  836                    FLOAT RW         Raumsolltemperatur Kühlen ECO Heizkreis E     HKF51      15    30    25  [°C]
+                                                             FLOAT RW         Raumsolltemperatur Kühlen ECO Heizkreis F     HKG51      15    30
+                             53 2104  838                    FLOAT RW         Raumsolltemperatur Kühlen ECO Heizkreis G     HKA58      0     36    25  [°C]
+                                                             UCHAR RW         Kühlgrenze Heizkreis A
+                             54 2106  83A                                     Wird 0°C eingestellt gilt keine Kühlgrenze    HKB58      0           25  [°C]
+                                                             UCHAR RW         Kühlgrenze Heizkreis B
+                             55 2108  83C                                     siehe 2114 DEZ                                HKC58      0           25  [°C]
+                                                             UCHAR RW         Kühlgrenze Heizkreis C
+                             56 2110  83E                                     siehe 2114 DEZ                                HKD58      0           25  [°C]
+                                                             UCHAR RW         Kühlgrenze Heizkreis D
+IDM Navigator MODBUS TCP     57 2112  840                                     siehe 2114 DEZ                                HKE58      0           25  [°C]
+                                                             UCHAR RW         Kühlgrenze Heizkreis E
+                             58 2114  842                                     siehe 2114 DEZ                                HKF58      0           25  [°C]
+                                                             UCHAR RW         Kühlgrenze Heizkreis F
+                             59 2116  844                                     siehe 2114 DEZ                                HKG58      0     36    25  [°C]
+                                                             UCHAR RW         Kühlgrenze Heizkreis G
+                             60 2118  846                                     siehe 2114 DEZ                                HKA53      8     36    25  [°C]
+                                                             UCHAR RW         Sollvorlauftemperatur Kühlen Heizkreis A      HKB53      8
+                             61 2120  848                    UCHAR RW         Sollvorlauftemperatur Kühlen Heizkreis B      HKC53      8     36    25  [°C]
+                                                             UCHAR RW         Sollvorlauftemperatur Kühlen Heizkreis C      HKD53      8
+                             62 2122  84A                    UCHAR RW         Sollvorlauftemperatur Kühlen Heizkreis D      HKE53      8     36    25  [°C]
+                                                             UCHAR RW         Sollvorlauftemperatur Kühlen Heizkreis E
+                             63 2124  84C                                                                                                    36    25  [°C]
+
+                             64 2126  84E                                                                                                    36    25  [°C]
+
+                             65 2128  850                                                                                                    30    18  [°C]
+
+                             66 2130  852                                                                                                    30    18  [°C]
+
+                             67 2132  854                                                                                                                                                           Parameterliste3018[°C]
+
+                             68 2134  856                                                                                                                                                                              13018[°C]
+                                                                                                                                                                                                            2
+                             69 2136  858                                                                                                                                                       33018[°C]
+                                                                                                                                                                                     4
+13                                                                                                                                                                       5
+                                                                                                                                                              6
+                                      Parameterliste                                                                                              7
+                                                                                                                                       8
+                                                                                                                           9
+                                                                                                                10
+                                                                                                    11
+                                                                                         12
+                                                                              13
+                                      Parameterliste                                                                                           P3ar.amPetaerrliastme eterliste
+
+14                           n Adresse DEZ Adresse           Datatype Access                                                                                                                                           1ParameterMIN-MAX-Default- Einheit
+                                                        HEX                                                                                                                                                 2RegelungWertWertWert
+                                                                                                                                                                                                3HKF53830
+                                      85A                    UCHAR RW                                                                                                                4HKG5383018[°C]
+                                                             UCHAR RW                                                                                                    5PH0032065
+                                                             UCHAR RW                                                                                         6PC0041025
+                                                             UCHAR RW                                                                             7BV002-2020
+                                                             WORD RW                                                                   8BV003-20 20
+                                                             WORD RW                                                       9    SC002      0     4
+                                                             UCHAR RW                                           10
+                                                                                                    11
+                                                             FLOAT RW                    12
+                                                                              13
+                             70 2138                                          Sollvorlauftemperatur Kühlen Heizkreis F
+                                                                              Sollvorlauftemperatur Kühlen Heizkreis G
+                             71 2140  85C                                     Externe Anforderungstemperatur Heizen                                    18   [°C]
+                                                                              Externe Anforderungstemperatur Kühlen
+                             72 2142  85E                                     Bivalenzpunkt 1                                                          40   [°C]
+                                                                              Bivalenzpunkt 2
+                             73 2144  860                                     Betriebsart Solar                                                        16   [°C]
+                                                                              0 ... Automatik
+                             74 2146  862                                     1 ... Trinkwassererwärmer                                                0    [°C]
+                                                                              2 ... Wärmespeicher
+                             75 2148  864                                     3 ... TW-Erwärmer+Wärmespeicher                                          -10  [°C]
+                                                                              4 ... Wärmequelle/Pool
+                             76 2150  868                                     Frischwasser-Solltemperatur                                              0
+
+IDM Navigator MODBUS TCP     77 2152  866                                                                                       FW030      35    60    46   [°C]
+
+                             01/05 - READ/WRITE SINGLE COIL
+
+                             1 3000   BB8                    BOOL  RW         Störungsmeldung quittiern                                    1     1
+                                                                              Dieses Flag quittiert die letzte anstehende Stö-
+                                                                              rung und
+                                                                              wird automatisch wieder zurückgesetzt.
+                                                                              Rücksetzen ist nur nach einer Abklärung der
+                                                                              Störungsursache an der Wärmepumpe erlaubt.
+                                                                              Bei automatischen Rücksetzen von Störungen
+                                                                              übernimmt IDM keine Hafttung!!
+
+                             2 3001   BB9                    BOOL  RW         Anforderung Heizen                                           0     1     0
+
+(C) IDM ENERGIESYSTEME GMBH  3 3002   BBA                    BOOL  RW         Anforderung Kühlen                                           0     1     0
+
+                             4 3003   BBB                    BOOL  RW         Anforderung Vorrangladung                                    0     1     0
+
+                                      Es ist unbedingt darauf zu achten, dass die RW Register nur beschränkt beschreibbar sind! Werte werden bei Wertän-                 DIE ENERGIEFAMILIE
+                                      derung in den EEPROM Speicher des Navigator geschrieben. Gleiche Werte werden nicht in den EEPROM geschrieben.
+                                      Permanente Änderung dieser Werte kann zur Zerstörung des Speichers führen.
+                                      Maximale Schreibvorgänge pro Register: 300 000 Schreibzyklen
+DIE ENERGIEFAMILIE                                                           Parameterliste
+
+3.1. Datentypen                                                                                                 1
+
+­ Standardisierte Datentypen: Byte (8-Bit) und Register (16-Bit). Gemäß Modbus-Spezifikation wird bei      2
+
+einem Register immer zuerst das High-Byte, gefolgt vom Low-Byte übertragen.
+
+­ Erweiterte Datentype: 32-Bit-Float wird als 2 aufeinander folgende 16-Bit-Register übertragen. Das       3
+
+Format der Float-Zahl entspricht dem IEEE Standard 754.
+
+Übertragungsreihenfolge der Register:                                                                      4
+
+32-Bit-Zahlen                Reg_L (Bit 15..0)           Reg_H (Bit 31..16)
+
+                             HByte     LByte    HByte         LByte                                        5
+
+                             1.        2.                3.   4.
+
+                                                                                                           6
+
+                                                                                                           7
+
+                                                                                                           8
+
+                                                                                                           9
+
+                                                                                                           10
+
+                                                                                                           11
+
+                                                                                                           12
+
+                                                                                                           13
+
+                                                                                                           Parameterliste
+
+(C) IDM ENERGIESYSTEME GMBH         IDM Navigator MODBUS TCP                                           15
+I.mmer für Sie da.
+
+                                                                DIE IDM-ZENTRALE IN MATREI IN OSTTIROL
+                                                                IDM ENERGIESYSTEME GMBH
+                                                                Seblas 16 ­ 18 A-9971 Matrei in Ost tirol
+                                                                Te l e fo n +43(0) 4875.6172 - 0 Te l e f a x +43(0) 4875.6172 - 85
+                                                                E-mail team@idm-energie.at
+
+                                                w w w.idm- energie.com
+
+Ihr IDM-Partner
+
+                                      DIE ENERGIEFAMILIE
+
+NASE VORN*
+
+                  DIE ENERGIEFAMILIE
+
+IDM-Servicetechnik   INBETRIEBNAHME ­ WARTUNG ­ SERVICE-VOR-ORT
+       IDM-Akademie
+                     Unsere Service-Techniker helfen gern Vorort. Ihren regio-
+                     nalen Ansprechpartner mit Kontaktdaten erfahren Sie auf
+                     unserer Website www.idm-energie.com.
+
+                     PRAXISWISSEN FÜR VERKAUF UND TECHNIK
+
+                     Das umfangreiche Seminarangebot für Fachleute bei der
+                     IDM-ENERGIEFAMILIE steht für Sie jederzeit auf unserer
+                     Website www.idm-energie.com zur Verfügung. Wir freu-
+                     en uns über Ihre Anmeldung.
+
+                     © IDM ENERGIESYSTEME GMBH Matrei i.Osttirol 13.06.16 · Änderungen und Irrtümer vorbehalten
+
