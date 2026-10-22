@@ -1,0 +1,89 @@
+/* Port von .streamlit/config.toml: dark base, Primary #00A8E8. */
+:root {
+  --bg: #0e1117;
+  --surface: #161b24;
+  --surface-2: #1f2633;
+  --border: #2a3242;
+  --text: #e6e9ef;
+  --text-dim: #8b95a7;
+  --primary: #00a8e8;
+  --primary-dim: #00a8e833;
+  --ok: #3ccf8e;
+  --warn: #f2b84b;
+  --err: #ff5c6c;
+
+  /* Serienfarben für Charts (uPlot liest sie per getComputedStyle) */
+  --series-1: #00a8e8;
+  --series-2: #f2b84b;
+  --series-3: #ff7a59;
+  --series-4: #3ccf8e;
+  --series-5: #b48cff;
+
+  --radius: 8px;
+  font-family: "Segoe UI", system-ui, sans-serif;
+  font-size: 14px;
+  color: var(--text);
+  background: var(--bg);
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); }
+h1, h2, h3 { margin: 0; font-weight: 600; }
+h2 { font-size: 1.15rem; margin-bottom: 12px; }
+h3 { font-size: 0.95rem; color: var(--text-dim); margin-bottom: 8px; }
+
+.app { max-width: 1600px; margin: 0 auto; padding: 0 20px 40px; }
+section.panel { margin-top: 28px; }
+
+button {
+  font: inherit; color: var(--text); background: var(--surface-2);
+  border: 1px solid var(--border); border-radius: var(--radius);
+  padding: 6px 12px; cursor: pointer;
+}
+button:hover:not(:disabled) { border-color: var(--primary); }
+button:disabled { opacity: 0.5; cursor: default; }
+button.primary { background: var(--primary); color: #00131c; border-color: var(--primary); font-weight: 600; }
+button.ghost { background: transparent; }
+
+input, select {
+  font: inherit; color: var(--text); background: var(--surface-2);
+  border: 1px solid var(--border); border-radius: 6px; padding: 5px 8px;
+}
+input:focus, select:focus { outline: 2px solid var(--primary-dim); border-color: var(--primary); }
+label { color: var(--text-dim); font-size: 0.85rem; }
+
+/* Header */
+.header {
+  position: sticky; top: 0; z-index: 10; display: flex; align-items: center; gap: 16px;
+  padding: 12px 0; background: var(--bg); border-bottom: 1px solid var(--border);
+}
+.header h1 { font-size: 1.2rem; margin-right: auto; }
+.header .ts { color: var(--text-dim); font-variant-numeric: tabular-nums; }
+.header .poll { display: flex; align-items: center; gap: 6px; color: var(--text-dim); }
+.header .poll input[type="number"] { width: 64px; }
+
+.badge { display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px; border-radius: 999px; font-size: 0.85rem; }
+.badge::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: currentColor; }
+.badge.connected { color: var(--ok); background: #3ccf8e1a; }
+.badge.error { color: var(--err); background: #ff5c6c1a; }
+.badge.unknown { color: var(--text-dim); background: var(--surface-2); }
+
+.error-text { color: var(--err); }
+.hint { color: var(--warn); }
+
+/* Live */
+.group { margin-bottom: 18px; }
+.tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 10px; }
+.tile { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 10px 12px; }
+.tile .label { color: var(--text-dim); font-size: 0.8rem; min-height: 2.2em; }
+.tile .value { font-size: 1.35rem; font-variant-numeric: tabular-nums; margin-top: 4px; }
+.tile.failed .value { color: var(--text-dim); }
+
+/* Dialog */
+dialog { background: var(--surface); color: var(--text); border: 1px solid var(--border); border-radius: 12px; padding: 20px; width: min(480px, 92vw); }
+dialog::backdrop { background: #000a; }
+.form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.form-grid .full { grid-column: 1 / -1; }
+.field { display: flex; flex-direction: column; gap: 4px; }
+.actions { display: flex; gap: 8px; justify-content: flex-end; margin-top: 16px; }

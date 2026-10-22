@@ -252,3 +252,25 @@ async fn invalid_write_never_reaches_device() {
     assert!(matches!(err, AppError::OutOfRange { .. }));
     assert!(dev.log().is_empty());
 }
+
+#[tokio::test]
+async fn probe_reads_outdoor_temperature_on_own_socket() {
+    let dev = MockDevice::default();
+    dev.set_input_words(1000, &f32_to_words(4.5));
+    let addr = common::spawn(dev).await;
+    let r = idm_control_lib::modbus::probe::probe(&params(addr))
+        .await
+        .unwrap();
+    assert_eq!(r.value, RegValue::Float(4.5));
+}
+
+#[tokio::test]
+async fn probe_reports_unreachable_host() {
+    let l = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
+    let addr = l.local_addr().unwrap();
+    drop(l);
+    let err = idm_control_lib::modbus::probe::probe(&params(addr))
+        .await
+        .unwrap_err();
+    assert_eq!(err.code(), "connect");
+}

@@ -6,8 +6,10 @@
 #![allow(dead_code)]
 
 use std::collections::HashMap;
-use std::future;
+use std::future::{self, Future};
 use std::net::SocketAddr;
+use std::pin::Pin;
+use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex};
 
 use tokio::net::TcpListener;
@@ -34,9 +36,28 @@ pub struct DeviceState {
 #[derive(Clone, Default)]
 pub struct MockDevice {
     pub state: Arc<Mutex<DeviceState>>,
+    /// Wenn gesetzt, bleiben alle Requests unbeantwortet (simuliertes Kabelziehen).
+    pub hang: Arc<AtomicBool>,
 }
 
 impl MockDevice {
+    pub fn set_hang(&self, v: bool) {
+        self.hang.store(v, Ordering::SeqCst);
+    }
+
+    /// Belegt alle Register der Tabelle mit 0 (Floats/Words) bzw. false (Coils).
+    pub fn populate_all(&self) {
+        use idm_control_lib::registers::{Access, DType, REGISTERS};
+        for r in REGISTERS {
+            let zeros = vec![0; r.dtype.word_count() as usize];
+            match (r.dtype, r.access) {
+                (DType::Bool, _) => self.set_coil(r.addr, false),
+                (_, Access::R) => self.set_input_words(r.addr, &zeros),
+                _ => self.set_holding_words(r.addr, &zeros),
+            }
+        }
+    }
+
     pub fn set_input_words(&self, addr: u16, words: &[u16]) {
         let mut s = self.state.lock().unwrap();
         for (i, w) in words.iter().enumerate() {
@@ -200,10 +221,13 @@ impl tokio_modbus::server::Service for MockDevice {
     type Request = SlaveRequest<'static>;
     type Response = Response;
     type Exception = ExceptionCode;
-    type Future = future::Ready<Result<Response, ExceptionCode>>;
+    type Future = Pin<Box<dyn Future<Output = Result<Response, ExceptionCode>> + Send>>;
 
     fn call(&self, req: Self::Request) -> Self::Future {
-        future::ready(self.handle(req))
+        if self.hang.load(Ordering::SeqCst) {
+            return Box::pin(future::pending());
+        }
+        Box::pin(future::ready(self.handle(req)))
     }
 }
 

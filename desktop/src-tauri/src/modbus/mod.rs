@@ -1,6 +1,9 @@
 //! Modbus-Schicht: Drahtebene (`conn`), später Actor und Device-I/O-Trait.
 
+pub mod actor;
 pub mod conn;
+pub mod link;
+pub mod probe;
 
 use serde::Serialize;
 use ts_rs::TS;
