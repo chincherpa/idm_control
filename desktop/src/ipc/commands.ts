@@ -2,6 +2,7 @@
 import { invoke } from "@tauri-apps/api/core";
 import type { AppConfig } from "./bindings/AppConfig";
 import type { ConnStatus } from "./bindings/ConnStatus";
+import type { ImportReport } from "./bindings/ImportReport";
 import type { GroupLayout } from "./bindings/GroupLayout";
 import type { PollConfig } from "./bindings/PollConfig";
 import type { ProbeResult } from "./bindings/ProbeResult";
@@ -34,5 +35,7 @@ export const api = {
     invoke<PollConfig>("set_polling", { enabled, intervalS }),
   querySeries: (keys: string[], from: number, to: number, bucketS: number | null) =>
     invoke<Series[]>("query_series", { keys, from, to, bucketS }),
+  importLegacyCsv: (dir: string, dryRun: boolean) =>
+    invoke<ImportReport>("import_legacy_csv", { dir, dryRun }),
   pruneSamples: (olderThanDays: number) => invoke<number>("prune_samples", { olderThanDays }),
 };

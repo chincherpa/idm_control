@@ -96,6 +96,7 @@ pub fn run() {
             commands::set_polling,
             commands::query_series,
             commands::prune_samples,
+            commands::import_legacy_csv,
         ])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");

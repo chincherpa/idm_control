@@ -117,3 +117,21 @@ pub async fn prune_samples(
         .await
         .map_err(join_err)?
 }
+
+#[tauri::command]
+pub async fn import_legacy_csv(
+    dir: String,
+    dry_run: bool,
+    state: State<'_, AppState>,
+) -> Result<crate::db::import::ImportReport, AppError> {
+    let db = state.db.clone();
+    tokio::task::spawn_blocking(move || {
+        crate::db::import::import_legacy_csv(
+            &mut db.lock().unwrap(),
+            std::path::Path::new(&dir),
+            dry_run,
+        )
+    })
+    .await
+    .map_err(join_err)?
+}

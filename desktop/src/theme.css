@@ -87,3 +87,20 @@ dialog::backdrop { background: #000a; }
 .form-grid .full { grid-column: 1 / -1; }
 .field { display: flex; flex-direction: column; gap: 4px; }
 .actions { display: flex; gap: 8px; justify-content: flex-end; margin-top: 16px; }
+
+.muted { color: var(--text-dim); font-size: 0.85rem; }
+
+/* Historie */
+.tabs { display: flex; gap: 6px; align-items: center; margin-bottom: 14px; }
+.tab { background: transparent; }
+.tab.active { border-color: var(--primary); color: var(--primary); }
+.charts { display: grid; grid-template-columns: repeat(auto-fit, minmax(560px, 1fr)); gap: 16px; }
+.chart { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 12px; min-width: 0; }
+.uplot-host { width: 100%; }
+.uplot, .u-legend { font-family: inherit; color: var(--text); }
+.u-legend .u-marker { border-radius: 2px; }
+
+/* Import */
+.import-box { margin-top: 16px; padding-top: 12px; border-top: 1px solid var(--border); }
+.import-box table { width: 100%; border-collapse: collapse; font-size: 0.85rem; margin-top: 8px; }
+.import-box td, .import-box th { text-align: left; padding: 3px 6px; border-bottom: 1px solid var(--border); }
