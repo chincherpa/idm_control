@@ -1,84 +1,44 @@
 ---
 name: Register System (Code Side)
-description: How Register dataclass, groups, enum options, and lookup helpers are structured.
+description: How the static register table, groups, enum options and validation are structured in registers.rs.
 ---
 
-# Register System (Code Side)
+# Registertabelle (Code-Seite)
 
-File: [src/registers.py](../src/registers.py) · Reference PDF: `pdf/Modbus TCP_Navigator 1.7_DE.pdf` · Cross-doc: [../modbus_tcp_navigator.md](../modbus_tcp_navigator.md)
+Datei: [registers.rs](../desktop/src-tauri/src/registers.rs) · Doku: [../modbus_tcp_navigator.md](../modbus_tcp_navigator.md) · PDF: `pdf/Modbus TCP_Navigator 1.7_DE.pdf`
 
-## Register dataclass
+`REGISTERS` ist ein `static &[Register]` — 19 R + 21 RW, wortgetreu aus der Python-Tabelle plus `frischwasser_zapf` (1014). **`static`, nicht `const`:** ein const-Slice wird pro Verwendung neu materialisiert, Zeiger-Identität (`by_key`) ginge verloren.
 
-```python
-@dataclass(frozen=True)
-class Register:
-    key: str                      # stable identifier, used as dict key in live_values
-    addr: int                     # Modbus address
-    dtype: "float"|"uint"|"int"|"bool"
-    access: "R" | "RW"
-    label: str                    # German UI label
-    group: str                    # UI grouping (also used by by_group())
-    unit: str | None = None       # "°C", "kWh", "kW", ...
-    min: float | None = None      # write clamp
-    max: float | None = None
-    options: dict[int,str] | None = None  # enum → label
+```rust
+pub struct Register {
+    key, addr, dtype: DType /* Float|Uint|Int|Bool */, access: Access /* R|RW */,
+    label, group, unit: Option<&str>, min/max: Option<f64>,
+    options: Option<&'static [(u16, &str)]>,   // Enum, serialisiert als [[code, "Name"], …]
+}
 ```
 
-## Groups (UI ordering)
+Alle Labels, Gruppennamen, Einheiten und Enum-Texte (Deutsch) leben nur hier; React holt sie per `get_registers()`.
 
-Live panel renders in this order:
+## Gruppen
 
-1. **Außen & System** — `at_aktuell`, `at_gemittelt`
-2. **Wärmepumpe** — VL, Luftansaug, Luft-WT, Heißgas, `wp_modus`, Störung, Verdichter
-3. **Speicher** — Puffer (1008), WW oben
-4. **Heizkreis A** — VL Ist, Raumtemp, Status
-5. **PV/SG** — SG-Status
-6. (Energie — read-only totals; currently not rendered by `_render_group`)
+`LIVE_GROUPS`: Außen & System · Wärmepumpe · Speicher · Heizkreis A · PV/SG · Energie
+`SETTINGS_GROUPS`: System · Heizkreis A · Kühlen HK A · Bivalenz/Solar · Coils
 
-Settings panel renders:
+## Bekannte Gerätewahrheiten
 
-1. **System** (2000)
-2. **Heizkreis A** (2002, 2016, 2030, 2044, 2058, 2072)
-3. **Kühlen HK A** (2086, 2100, 2114, 2128)
-4. **Bivalenz/Solar** (2142–2152)
-5. **Coils** (3000–3003)
+- **1090 existiert nicht** (IllegalDataAddress) — WP-Betriebsart ist **1501**.
+- **Betriebsart System = Holding 2000**, nicht 1005.
+- **`sg_status` (1523)** liefert auf diesem Gerät IllegalDataAddress — Serie bleibt leer, Kachel zeigt „—".
+- `ww_unten`, `rl_wp`, `pv_ueberschuss` existieren nicht. 1008 *ist* der WP-Rücklauf.
 
-## Enum tables
+## `validate()`
 
-Defined as module-level constants, attached via `options=`:
+Läuft beim App-Start: eindeutige Keys, keine Adressüberlappung (Float belegt 2 Adressen; Coils eigener Adressraum), `min ≤ max`, Enum nur bei `uint`, jede Gruppe im Layout.
 
-| Table | Registers |
-|---|---|
-| `_BETRIEBSART_SYSTEM` (0–3) | 2000 |
-| `_BETRIEBSART_HK` (0–4) | 2002 |
-| `_WP_MODUS` (0,1,2,4,8) | 1501 |
-| `_SOLAR_MODUS` (0–4) | 2150 |
+## Neues Register
 
-Note `_WP_MODUS` is **not contiguous** (bit-flag-ish). UI sorts keys but gaps are fine.
-
-## Lookup helpers
-
-| Function | Returns |
-|---|---|
-| `by_key(key)` | single Register, KeyError if unknown |
-| `by_group(group)` | list for UI column grouping |
-| `readable()` | all R + RW |
-| `writable()` | only RW |
-| `ALL_REGISTERS` | flat list (read + write) |
-
-## Known caveats
-
-From [../CLAUDE.md](../CLAUDE.md):
-
-> Die ältere Tabelle enthielt Adressen (1005, 1052, 1090, 74) die entweder nicht existieren oder anders belegt sind. Das Mapping in [src/registers.py](../src/registers.py) übernimmt diese Fehler teilweise — vor Verwendung prüfen.
-
-Specifically:
-- Reading `1090` returns **Exception Code 2 (Illegal Data Address)** — WP-Betriebsart is at **1501**.
-- "Betriebsart System" in the menu is the **holding** register **2000**, not 1005.
-
-## Adding a new register
-
-1. Append to `_READ_REGISTERS` or `_WRITE_REGISTERS` with the correct group.
-2. If enum: define the `_FOO_MODUS` dict above.
-3. Add to `_line_chart` calls in [app.py](../app.py) if you want it on a historie plot (requires CSV logger to capture the key too — see [history-logging.md](history-logging.md)).
-4. Write a test in [tests/test_registers.py](../tests/test_registers.py) asserting the address.
+1. Eintrag in `REGISTERS` (`r(…)` für R, `rw(…)` für RW, ggf. `with_options`).
+2. Gruppe muss in `LIVE_GROUPS`/`SETTINGS_GROUPS` stehen.
+3. `cargo test` — Invarianten + ggf. eigener Adress-Test; die DB-Tabelle `register` wird beim Start automatisch geupsertet, Samples werden ab dann geloggt.
+4. Für einen Chart: Key in [HistoryPanel.tsx](../desktop/src/components/history/HistoryPanel.tsx) ergänzen.
+5. Vor dem ersten Einsatz mit `cargo run --example probe` gegen das Gerät prüfen.

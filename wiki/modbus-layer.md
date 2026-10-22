@@ -1,78 +1,52 @@
 ---
 name: Modbus Layer
-description: ModbusClient internals — FLOAT word ordering, signed-int conversion, write range checks, pymodbus quirks.
+description: Wire level (tokio-modbus), codec, timeouts, error handling, connection poisoning, the actor and the probe.
 ---
 
-# Modbus Layer
+# Modbus-Schicht
 
-File: [src/modbus_client.py](../src/modbus_client.py)
+Dateien: [codec.rs](../desktop/src-tauri/src/codec.rs) · [modbus/conn.rs](../desktop/src-tauri/src/modbus/conn.rs) · [modbus/link.rs](../desktop/src-tauri/src/modbus/link.rs) · [modbus/actor.rs](../desktop/src-tauri/src/modbus/actor.rs) · [modbus/probe.rs](../desktop/src-tauri/src/modbus/probe.rs)
 
-## Connection
+## Kodierung (verifiziert am Gerät, 2026-10-22)
 
-| Parameter | Value |
-|---|---|
-| Host | `192.168.178.29` |
-| Port | `502` |
-| Unit ID | `1` |
-| Timeout | `5.0s` |
+- **Float = 2 Register, LOW-Word zuerst**: `regs = [lo, hi]`, `f32::from_bits(hi << 16 | lo)`. Beispiel 19.6 → `[0xCCCD, 0x419C]`.
+- **int** = Zweierkomplement eines Words (`w as i16`), z. B. `0xFFF6` = −10 (Bivalenzpunkt).
+- **Lese-Rauschen:** Der Navigator liefert gesetzte Sollwerte nicht bitgenau zurück (19.0 kam als 19.000019…). Deshalb vergleicht `RegValue::eq_for_commit` Floats mit Toleranz `1e-3`.
 
-Enable Modbus on device: `Navigator > Einstellungen > Gebäudeleittechnik > Modbus TCP = Ein`.
+## Function-Code-Routing
 
-## Function codes
-
-| FC | Operation | Used for |
+| Bedingung | Call | FC |
 |---|---|---|
-| 03 | Read Holding | Numeric R + RW registers (the code uses holding for everything numeric) |
-| 04 | Read Input | (Defined in PDF for RO 1000-series; current client uses FC 03 for these — works on Navigator 1.7) |
-| 06 | Write Single | uint/int single registers |
-| 16 | Write Multiple | FLOAT (2 regs) |
-| 01/05 | Coils | `dtype="bool"` action coils (3000+) |
+| `dtype == Bool` lesen | `read_coils(addr, 1)` | 01 |
+| `access == R` | `read_input_registers` | 04 |
+| `access == RW` | `read_holding_registers` | 03 |
+| Float schreiben | `write_multiple_registers(addr, [lo, hi])` | 16 |
+| uint/int schreiben | `write_single_register` | 06 |
+| bool schreiben | `write_single_coil` | 05 |
 
-## Data type encoding
+Adressen werden roh gesendet (kein ±1-Offset). Unit-ID über `Slave(unit)`; erlaubt 1–247 (0 = Broadcast wird abgelehnt: Writes ohne Antwort würden als Fehler gelten und wiederholt).
 
-### FLOAT (IEEE 754, 2 registers)
+## tokio-modbus-Fallstricke (0.17)
 
-IDM docs say "Low-Word zuerst" but the code packs **big-endian, high-word-first**:
+1. **Kein eingebauter Timeout.** Jeder Call läuft durch `guarded()` mit `tokio::time::timeout`; `connect()` (inkl. DNS) ebenso. Ein Timeout beim Verbinden wird als `AppError::Connect` gemeldet.
+2. **Doppeltes Result** `Result<Result<T, ExceptionCode>, Error>` — ausgepackt nur in `guarded()`. `ExceptionCode` → `AppError::Exception` (nicht fatal, z. B. `sg_status`@1523 = IllegalDataAddress); `Error` → `Transport`.
+3. **Vergifteter Context.** Nach `Timeout`/`Transport`/`Connect` setzt `ModbusConn` `poisoned`; `read_all` markiert die restlichen Register ohne Roundtrip als fehlgeschlagen; `Link` verwirft die Verbindung vor dem nächsten Job.
 
-```python
-# src/modbus_client.py — _registers_to_float
-packed = struct.pack(">HH", regs[0], regs[1])  # regs[0] = hi
-return struct.unpack(">f", packed)[0]
-```
+## Actor
 
-If a read returns nonsense, this is the first thing to check — verified working against Navigator 1.7 as of 2026-04-17.
+`ModbusHandle` (klonbar, im `AppState`) schickt `Job`s über `mpsc(8)` an genau einen Task:
 
-### Signed UCHAR/WORD
+- `ReadAll` — volle Tabelle, aktualisiert `ConnStatus` (Event nur bei Zustandswechsel).
+- `ReadOne` — ein Register.
+- `Reconfigure(ConnParams)` — neue Verbindungsdaten, Status → `unknown`.
+- `WithLink(task)` — exklusiver Zugriff; der Task bekommt den `Link` per Move und gibt ihn zurück (so läuft der Commit).
 
-`dtype="int"` uses two's-complement fold at `0x8000`:
+Der Poller nutzt `try_read_all`: Ist die Queue voll, wird der Tick übersprungen.
 
-```python
-def _word_to_int(v): return v - 0x10000 if v >= 0x8000 else v
-```
+## Probe
 
-Used for `bivalenzpunkt_1/2` (range −20…+20 °C).
+„Verbindung testen" öffnet einen **eigenen Wegwerf-Socket** (stört die Live-Verbindung nicht) und liest `at_aktuell`.
 
-### BOOL coils
+## Fehler
 
-FC 01 (read) / FC 05 (write). All coils live at addresses 3000+ and represent actions (Störung quittieren, Anforderung Heizen, …), not continuous state.
-
-## Write safety
-
-`ModbusClient.write()` enforces:
-
-1. **Access check** — raises `ValueError` if `reg.access != "RW"`.
-2. **Range check** — `reg.min` / `reg.max` are enforced before send.
-3. **dtype-correct encoding** — FLOAT → `write_registers`, uint/int → `write_register`, bool → `write_coil`.
-
-Device-level constraint: **max 300 000 write cycles per register** — do not write in tight loops (see `CLAUDE.md`).
-
-## pymodbus version note
-
-This code targets **pymodbus 3.13** and passes the unit as `device_id=self.unit`. Earlier versions (≤ 3.6) used `slave=` — both the old plan doc in `docs/superpowers/plans/` and the device PDF still refer to "slave". If you downgrade pymodbus, rename `device_id` → `slave` in [src/modbus_client.py](../src/modbus_client.py) and the test helper at [tests/test_modbus_client.py](../tests/test_modbus_client.py).
-
-## Testing
-
-Tests mock `_make_tcp_client` to avoid real I/O:
-
-- [tests/test_modbus_client.py](../tests/test_modbus_client.py)
-- [tests/conftest.py](../tests/conftest.py)
+[error.rs](../desktop/src-tauri/src/error.rs): `AppError` mit deutschen Texten, serialisiert als `{ code, message }`. React verzweigt auf `code`, zeigt `message` wörtlich.

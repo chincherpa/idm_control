@@ -206,7 +206,7 @@ mod tests {
     use super::*;
 
     fn fixture_dir() -> PathBuf {
-        Path::new(env!("CARGO_MANIFEST_DIR")).join("../../tests/fixtures")
+        Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures")
     }
 
     fn count(db: &Db, table: &str) -> i64 {

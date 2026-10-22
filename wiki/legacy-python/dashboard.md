@@ -5,7 +5,7 @@ description: Flow of the app.py dashboard — Live, Historie, Einstellungen, Pen
 
 # Streamlit Dashboard
 
-File: [app.py](../app.py) · Run: `streamlit run app.py`
+File: [app.py](../../legacy-python/app.py) · Run: `streamlit run app.py`
 
 ## Page layout
 

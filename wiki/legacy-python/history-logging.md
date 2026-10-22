@@ -5,7 +5,7 @@ description: CSV monthly-file logging, load_month / load_range, Streamlit cachin
 
 # History & Logging
 
-File: [src/history.py](../src/history.py) · Logs dir: `logs/` (gitignored)
+File: [src/history.py](../../legacy-python/src/history.py) · Logs dir: `logs/` (gitignored)
 
 ## File layout
 
@@ -28,7 +28,7 @@ Monthly files keep each file bounded in size and allow cheap range queries.
 
 ## CSV schema (expected by plots)
 
-Produced by the legacy `monitor.py` script. Columns currently consumed in [app.py](../app.py):
+Produced by the legacy `monitor.py` script. Columns currently consumed in [app.py](../../legacy-python/app.py):
 
 - Always: `timestamp` (parsed to index)
 - Temperatures: `at_aktuell`, `puffer`, `vl_wp`, `rl_wp`, `hka_vl`
@@ -55,4 +55,4 @@ Fallback `_NoCache` is used when `streamlit` is not importable (CLI / test conte
 
 ## Testing
 
-[tests/test_history.py](../tests/test_history.py) — uses `tmp_path` to materialize CSVs and asserts the range/aggregate behavior.
+[tests/test_history.py](../../legacy-python/tests/test_history.py) — uses `tmp_path` to materialize CSVs and asserts the range/aggregate behavior.
