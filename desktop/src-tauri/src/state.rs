@@ -7,6 +7,7 @@ use crate::error::AppError;
 use crate::events::{AppEvent, EventSink, PollConfig};
 use crate::modbus::actor::ModbusHandle;
 use crate::modbus::conn::ConnParams;
+use crate::pending::{DEFAULT_MAX_WRITES_PER_HOUR, PendingStore, RateGuard};
 use crate::poller::{Poller, Recorder};
 
 pub struct AppState {
@@ -17,6 +18,8 @@ pub struct AppState {
     pub config_path: PathBuf,
     pub poller: tokio::sync::Mutex<Option<Poller>>,
     pub sink: EventSink,
+    pub pending: Arc<PendingStore>,
+    pub write_guard: Arc<tokio::sync::Mutex<RateGuard>>,
 }
 
 impl AppState {
@@ -31,6 +34,10 @@ impl AppState {
             config_path,
             poller: tokio::sync::Mutex::new(None),
             sink,
+            pending: Arc::new(PendingStore::default()),
+            write_guard: Arc::new(tokio::sync::Mutex::new(RateGuard::new(
+                DEFAULT_MAX_WRITES_PER_HOUR,
+            ))),
         }
     }
 

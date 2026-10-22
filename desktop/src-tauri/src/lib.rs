@@ -5,6 +5,7 @@ pub mod db;
 pub mod error;
 pub mod events;
 pub mod modbus;
+pub mod pending;
 pub mod poller;
 pub mod registers;
 pub mod state;
@@ -97,6 +98,12 @@ pub fn run() {
             commands::query_series,
             commands::prune_samples,
             commands::import_legacy_csv,
+            commands::get_pending,
+            commands::stage_change,
+            commands::discard_change,
+            commands::discard_all,
+            commands::commit_all,
+            commands::query_audit,
         ])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");

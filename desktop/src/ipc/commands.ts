@@ -3,6 +3,10 @@ import { invoke } from "@tauri-apps/api/core";
 import type { AppConfig } from "./bindings/AppConfig";
 import type { ConnStatus } from "./bindings/ConnStatus";
 import type { ImportReport } from "./bindings/ImportReport";
+import type { AuditEntry } from "./bindings/AuditEntry";
+import type { CommitResult } from "./bindings/CommitResult";
+import type { PendingChange } from "./bindings/PendingChange";
+import type { RegValue } from "./bindings/RegValue";
 import type { GroupLayout } from "./bindings/GroupLayout";
 import type { PollConfig } from "./bindings/PollConfig";
 import type { ProbeResult } from "./bindings/ProbeResult";
@@ -37,5 +41,11 @@ export const api = {
     invoke<Series[]>("query_series", { keys, from, to, bucketS }),
   importLegacyCsv: (dir: string, dryRun: boolean) =>
     invoke<ImportReport>("import_legacy_csv", { dir, dryRun }),
+  getPending: () => invoke<PendingChange[]>("get_pending"),
+  stageChange: (key: string, newValue: RegValue) => invoke<PendingChange[]>("stage_change", { key, newValue }),
+  discardChange: (key: string) => invoke<PendingChange[]>("discard_change", { key }),
+  discardAll: () => invoke<PendingChange[]>("discard_all"),
+  commitAll: (forceExternal: boolean) => invoke<CommitResult[]>("commit_all", { forceExternal }),
+  queryAudit: (from: number, to: number, limit: number) => invoke<AuditEntry[]>("query_audit", { from, to, limit }),
   pruneSamples: (olderThanDays: number) => invoke<number>("prune_samples", { olderThanDays }),
 };

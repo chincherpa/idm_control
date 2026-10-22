@@ -1,6 +1,7 @@
 //! SQLite-Persistenz (rusqlite). Langes/schmales Schema: eine Zeile pro
 //! (Register, Zeitpunkt); ein fehlgeschlagener Read ist eine fehlende Zeile.
 
+pub mod audit;
 pub mod import;
 pub mod migrate;
 pub mod samples;

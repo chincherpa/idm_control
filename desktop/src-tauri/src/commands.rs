@@ -5,12 +5,14 @@ use tauri::State;
 use crate::config::AppConfig;
 use crate::db::samples::{self, Series};
 use crate::error::AppError;
-use crate::events::{ConnStatus, PollConfig};
+use crate::events::{AppEvent, ConnStatus, PollConfig};
 use crate::modbus::Snapshot;
 use crate::modbus::conn::ConnParams;
 use crate::modbus::probe::{self, ProbeResult};
+use crate::pending::{self, AuditEntry, CommitResult, PendingChange};
 use crate::registers::{self, GroupLayout, REGISTERS, Register};
 use crate::state::AppState;
+use crate::value::RegValue;
 
 fn join_err(e: tokio::task::JoinError) -> AppError {
     AppError::Db(e.to_string())
@@ -131,6 +133,133 @@ pub async fn import_legacy_csv(
             std::path::Path::new(&dir),
             dry_run,
         )
+    })
+    .await
+    .map_err(join_err)?
+}
+
+// ------------------------------------------------------------ Pending / Commit
+
+fn emit_pending(state: &AppState) -> Vec<PendingChange> {
+    let list = state.pending.list();
+    (state.sink)(AppEvent::Other(
+        "pending:changed",
+        serde_json::to_value(&list).unwrap_or_default(),
+    ));
+    list
+}
+
+#[tauri::command]
+pub fn get_pending(state: State<'_, AppState>) -> Vec<PendingChange> {
+    state.pending.list()
+}
+
+/// Der Ausgangswert kommt aus dem letzten Snapshot — nie aus der UI.
+#[tauri::command]
+pub fn stage_change(
+    key: String,
+    new_value: RegValue,
+    state: State<'_, AppState>,
+) -> Result<Vec<PendingChange>, AppError> {
+    let reg = registers::by_key(&key).ok_or_else(|| AppError::UnknownRegister(key.clone()))?;
+    let old = state
+        .recorder
+        .latest()
+        .and_then(|s| s.get(&key).and_then(|o| o.value))
+        .ok_or_else(|| {
+            AppError::Config(format!(
+                "{}: kein Live-Wert verfügbar — erst abfragen",
+                reg.label
+            ))
+        })?;
+    state.pending.stage(reg, old, new_value)?;
+    Ok(emit_pending(&state))
+}
+
+#[tauri::command]
+pub fn discard_change(key: String, state: State<'_, AppState>) -> Vec<PendingChange> {
+    state.pending.discard(&key);
+    emit_pending(&state)
+}
+
+#[tauri::command]
+pub fn discard_all(state: State<'_, AppState>) -> Vec<PendingChange> {
+    state.pending.discard_all();
+    emit_pending(&state)
+}
+
+#[tauri::command]
+pub async fn commit_all(
+    force_external: bool,
+    state: State<'_, AppState>,
+) -> Result<Vec<CommitResult>, AppError> {
+    let store = state.pending.clone();
+    let guard = state.write_guard.clone();
+    let sink = state.sink.clone();
+    let (tx, rx) = tokio::sync::oneshot::channel();
+
+    // Läuft im Modbus-Actor: kein Poll kann sich zwischen Re-Read und Write schieben.
+    state
+        .modbus
+        .with_link(Box::new(move |mut link| {
+            Box::pin(async move {
+                let mut guard = guard.lock().await;
+                let out = pending::commit_all(
+                    &mut link,
+                    &store,
+                    force_external,
+                    &mut guard,
+                    || chrono::Utc::now().timestamp(),
+                    |index, total, key| {
+                        sink(AppEvent::Other(
+                            "commit:progress",
+                            serde_json::json!({ "index": index, "total": total, "key": key }),
+                        ))
+                    },
+                )
+                .await;
+                let _ = tx.send(out);
+                link
+            })
+        }))
+        .await?;
+    let (results, audit_rows) = rx
+        .await
+        .map_err(|_| AppError::Transport("Commit abgebrochen".into()))?;
+
+    let db = state.db.clone();
+    let written = tokio::task::spawn_blocking(move || {
+        crate::db::audit::insert(&mut db.lock().unwrap(), &audit_rows)
+    })
+    .await
+    .map_err(join_err)?;
+    if let Err(e) = written {
+        log::error!("Audit nicht geschrieben: {e}");
+    }
+
+    emit_pending(&state);
+    (state.sink)(AppEvent::Other(
+        "commit:finished",
+        serde_json::to_value(&results).unwrap_or_default(),
+    ));
+
+    // Live-Werte nach dem Write auffrischen (wie refresh_live() in app.py).
+    if let Ok(snap) = state.modbus.read_all().await {
+        let _ = state.recorder.record(snap).await;
+    }
+    Ok(results)
+}
+
+#[tauri::command]
+pub async fn query_audit(
+    from: i64,
+    to: i64,
+    limit: u32,
+    state: State<'_, AppState>,
+) -> Result<Vec<AuditEntry>, AppError> {
+    let db = state.db.clone();
+    tokio::task::spawn_blocking(move || {
+        crate::db::audit::query(&db.lock().unwrap(), from, to, limit)
     })
     .await
     .map_err(join_err)?

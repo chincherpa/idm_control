@@ -104,3 +104,22 @@ dialog::backdrop { background: #000a; }
 .import-box { margin-top: 16px; padding-top: 12px; border-top: 1px solid var(--border); }
 .import-box table { width: 100%; border-collapse: collapse; font-size: 0.85rem; margin-top: 8px; }
 .import-box td, .import-box th { text-align: left; padding: 3px 6px; border-bottom: 1px solid var(--border); }
+
+/* Einstellungen */
+.settings-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 12px; align-items: start; }
+.settings-group { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 10px 14px; }
+.settings-group summary { cursor: pointer; font-weight: 600; padding: 4px 0; }
+.settings-group .field { margin: 10px 0; }
+.settings-group input[type="number"], .settings-group select { width: 100%; }
+input.staged, select.staged { border-color: var(--warn); }
+.bool-field label { display: block; color: var(--text); }
+.bool-field .confirm { margin-left: 18px; color: var(--text-dim); }
+
+/* Pending */
+.pending { border: 1px solid var(--warn); border-radius: var(--radius); padding: 14px; }
+table.diff { width: 100%; border-collapse: collapse; }
+table.diff th, table.diff td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--border); }
+table.diff td.new { color: var(--warn); font-weight: 600; }
+.force { display: block; margin-top: 10px; color: var(--text); }
+ul.results { list-style: none; padding: 0; }
+ul.results li { padding: 4px 0; }

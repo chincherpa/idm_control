@@ -15,10 +15,9 @@ use crate::modbus::link::{DeviceIo, Link};
 use crate::registers::Register;
 use crate::value::RegValue;
 
-pub type BoxedFuture<'a> = Pin<Box<dyn Future<Output = ()> + Send + 'a>>;
-
 /// Arbeit, die exklusiven Zugriff auf die Verbindung braucht (z. B. ein Commit).
-pub type LinkTask = Box<dyn for<'a> FnOnce(&'a mut Link) -> BoxedFuture<'a> + Send>;
+/// Die Aufgabe bekommt den `Link` geliehen (per Move) und gibt ihn zurück.
+pub type LinkTask = Box<dyn FnOnce(Link) -> Pin<Box<dyn Future<Output = Link> + Send>> + Send>;
 
 pub enum Job {
     ReadAll {
@@ -138,7 +137,7 @@ async fn run(
                 link.reconfigure(params);
                 set(ConnState::Unknown, None);
             }
-            Job::WithLink(task) => task(&mut link).await,
+            Job::WithLink(task) => link = task(link).await,
         }
     }
 }
