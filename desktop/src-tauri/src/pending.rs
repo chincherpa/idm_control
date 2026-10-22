@@ -109,6 +109,15 @@ impl PendingStore {
         self.0.lock().unwrap().shift_remove(key);
     }
 
+    /// Entfernt den Eintrag nur, wenn er noch auf `new_value` steht — ein während
+    /// des Commits neu vorgemerkter Wert bleibt erhalten.
+    pub fn discard_if_unchanged(&self, key: &str, new_value: &RegValue) {
+        let mut map = self.0.lock().unwrap();
+        if map.get(key).is_some_and(|p| p.new_value == *new_value) {
+            map.shift_remove(key);
+        }
+    }
+
     pub fn discard_all(&self) {
         self.0.lock().unwrap().clear();
     }
@@ -188,7 +197,7 @@ pub async fn commit_all(
                 message: audit_message,
             });
             if matches!(status, CommitStatus::Ok | CommitStatus::SkippedEqual) {
-                store.discard(reg.key);
+                store.discard_if_unchanged(reg.key, &pc.new_value);
             }
             results.push(CommitResult {
                 key: pc.key.clone(),

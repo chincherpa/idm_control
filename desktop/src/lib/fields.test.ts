@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { clampToRange, fieldDisplay, isChanged, numberStep, toRegValue } from "./fields";
+import { clampToRange, fieldDisplay, isChanged, numberStep, parseFieldInput, toRegValue } from "./fields";
 import type { Register } from "../ipc/bindings/Register";
 
 const reg = (over: Partial<Register>): Register => ({
@@ -46,5 +46,30 @@ describe("fieldDisplay", () => {
     expect(fieldDisplay("float", 19.600000381469727)).toBe("19.6");
     expect(fieldDisplay("float", 20)).toBe("20.0");
     expect(fieldDisplay("uint", 60)).toBe("60");
+  });
+});
+
+describe("parseFieldInput (nie einen ungewollten Wert vormerken)", () => {
+  const cur = { kind: "float", v: 0.55 } as const;
+  const heizkurve = reg({ dtype: "float", min: 0.1, max: 3.5 });
+  it("leeres oder unlesbares Feld wird ignoriert, nicht zu min", () => {
+    expect(parseFieldInput(heizkurve, "", cur, false)).toEqual({ kind: "ignore" });
+    expect(parseFieldInput(heizkurve, "  ", cur, false)).toEqual({ kind: "ignore" });
+    expect(parseFieldInput(heizkurve, "0.6", cur, true)).toEqual({ kind: "ignore" });
+    expect(parseFieldInput(heizkurve, "-", cur, false)).toEqual({ kind: "ignore" });
+  });
+  it("außerhalb min/max: Fehler statt still klemmen", () => {
+    const r = parseFieldInput(reg({}), "220", { kind: "float", v: 22 }, false);
+    expect(r.kind).toBe("error");
+    expect(r.kind === "error" && r.message).toContain("30");
+  });
+  it("Nachkommastellen bei int/uint: Fehler statt abschneiden", () => {
+    expect(parseFieldInput(reg({ dtype: "uint", min: 20, max: 90 }), "20.7", { kind: "uint", v: 60 }, false).kind).toBe("error");
+  });
+  it("gültige Änderung wird gestaged, Komma erlaubt", () => {
+    expect(parseFieldInput(heizkurve, "0,6", cur, false)).toEqual({ kind: "stage", value: { kind: "float", v: 0.6 } });
+  });
+  it("Rückkehr zum aktuellen Wert verwirft", () => {
+    expect(parseFieldInput(heizkurve, "0.55", cur, false)).toEqual({ kind: "discard" });
   });
 });

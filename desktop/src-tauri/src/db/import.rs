@@ -115,10 +115,8 @@ pub fn import_legacy_csv(db: &mut Db, dir: &Path, dry_run: bool) -> Result<Impor
         // Eine Transaktion pro Datei; beim Dry-Run wird sie zurückgerollt.
         let reg_ids = header
             .iter()
-            .map(|h| {
-                db.register_id(h)
-                    .map(|id| (id, by_key(h).expect("in DB => in Tabelle")))
-            })
+            // Nur Keys, die in DB *und* aktueller Tabelle stehen; alte DB-Zeilen gelten als unbekannt.
+            .map(|h| db.register_id(h).zip(by_key(h)))
             .collect::<Vec<_>>();
         let tx = db.conn.transaction()?;
         match kind {
@@ -167,8 +165,8 @@ pub fn import_legacy_csv(db: &mut Db, dir: &Path, dry_run: bool) -> Result<Impor
             _ => {
                 let mut st = tx.prepare_cached(
                     "INSERT OR IGNORE INTO audit
-                     (ts, reg_key, addr, dtype, old_value, new_value, status, message)
-                     VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8)",
+                     (ts, reg_key, addr, dtype, old_value, new_value, status, message, imported)
+                     VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, 1)",
                 )?;
                 for rec in rdr.records() {
                     file.rows_read += 1;
@@ -323,6 +321,31 @@ mod tests {
         let r = import_legacy_csv(&mut db, dir.path(), false).unwrap();
         assert_eq!(r.inserted(), 1);
         assert!(!r.warnings.is_empty());
+    }
+
+    #[test]
+    fn stale_register_row_in_db_does_not_panic() {
+        // Key steht noch in der DB-Tabelle `register`, aber nicht mehr in REGISTERS
+        let dir = tempfile::tempdir().unwrap();
+        std::fs::write(
+            dir.path().join("wp_2026-07.csv"),
+            "timestamp,alt_register,at_aktuell
+2026-07-01 10:00:00,1,2.5
+",
+        )
+        .unwrap();
+        let mut conn = rusqlite::Connection::open(dir.path().join("t.sqlite3")).unwrap();
+        crate::db::migrate::migrate(&mut conn).unwrap();
+        conn.execute(
+            "INSERT INTO register (key, addr, dtype) VALUES ('alt_register', 9999, 'uint')",
+            [],
+        )
+        .unwrap();
+        drop(conn);
+        let mut db = Db::open(&dir.path().join("t.sqlite3")).unwrap();
+        let r = import_legacy_csv(&mut db, dir.path(), false).unwrap();
+        assert_eq!(r.inserted(), 1);
+        assert!(r.warnings.iter().any(|w| w.contains("alt_register")));
     }
 
     #[test]

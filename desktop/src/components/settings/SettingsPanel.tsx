@@ -3,7 +3,7 @@ import { useState } from "react";
 import { api, errorMessage } from "../../ipc/commands";
 import type { Register } from "../../ipc/bindings/Register";
 import type { RegValue } from "../../ipc/bindings/RegValue";
-import { clampToRange, fieldDisplay, isChanged, numberStep, toRegValue } from "../../lib/fields";
+import { fieldDisplay, numberStep, parseFieldInput, toRegValue } from "../../lib/fields";
 import { formatValue } from "../../lib/format";
 import { S } from "../../lib/strings";
 import { useLive } from "../../store/live";
@@ -43,13 +43,13 @@ function NumberField({ reg, current }: { reg: Register; current: RegValue }) {
   const base = Number((pendingValue ?? current).v);
   const shown = draft ?? fieldDisplay(reg.dtype, base);
 
-  const commit = () => {
+  const commit = (input: HTMLInputElement) => {
     if (draft === null) return;
     setDraft(null);
-    const n = Number(draft.replace(",", "."));
-    if (!Number.isFinite(n)) return;
-    const clamped = clampToRange(reg, n);
-    stage(reg, isChanged(reg.dtype, clamped, current) ? toRegValue(reg, clamped) : null);
+    const action = parseFieldInput(reg, draft, current, input.validity.badInput);
+    if (action.kind === "error") usePending.setState({ error: action.message });
+    else if (action.kind === "stage") stage(reg, action.value);
+    else if (action.kind === "discard") stage(reg, null);
   };
 
   return (
@@ -64,8 +64,8 @@ function NumberField({ reg, current }: { reg: Register; current: RegValue }) {
         max={reg.max ?? undefined}
         value={shown}
         onChange={(e) => setDraft(e.target.value)}
-        onBlur={commit}
-        onKeyDown={(e) => e.key === "Enter" && commit()}
+        onBlur={(e) => commit(e.currentTarget)}
+        onKeyDown={(e) => e.key === "Enter" && commit(e.currentTarget)}
       />
     </div>
   );

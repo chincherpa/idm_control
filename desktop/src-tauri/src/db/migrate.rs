@@ -27,6 +27,12 @@ const MIGRATIONS: &[&str] = &[
 
     CREATE TABLE import_log (id INTEGER PRIMARY KEY, file TEXT UNIQUE, rows INTEGER, imported_at INTEGER);
     "#,
+    // v2: Dedup nur noch für importierte Audit-Zeilen — Live-Commits verlieren nie eine Zeile.
+    r#"
+    ALTER TABLE audit ADD COLUMN imported INTEGER NOT NULL DEFAULT 0;
+    DROP INDEX audit_dedup;
+    CREATE UNIQUE INDEX audit_import_dedup ON audit(ts, reg_key, status, new_value) WHERE imported = 1;
+    "#,
 ];
 
 pub fn migrate(conn: &mut Connection) -> Result<(), AppError> {

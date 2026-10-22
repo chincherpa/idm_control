@@ -42,3 +42,29 @@ export function fieldDisplay(dtype: DType, v: number): string {
   const r = Number(v.toFixed(3));
   return Number.isInteger(r) ? r.toFixed(1) : String(r);
 }
+
+export type FieldAction =
+  | { kind: "ignore" }
+  | { kind: "discard" }
+  | { kind: "stage"; value: RegValue }
+  | { kind: "error"; message: string };
+
+/**
+ * Entscheidet, was eine Feldeingabe auslöst. Leere/unlesbare Eingaben tun nichts
+ * (`Number("")` wäre 0 → min), außerhalb des Bereichs gibt es einen Fehler statt
+ * stillem Klemmen — so wird nie ein Wert vorgemerkt, den der Nutzer nicht getippt hat.
+ * `badInput` ist `input.validity.badInput` (WebView liefert dann `value === ""`).
+ */
+export function parseFieldInput(reg: Register, text: string, current: RegValue, badInput: boolean): FieldAction {
+  const t = text.trim().replace(",", ".");
+  if (badInput || t === "") return { kind: "ignore" };
+  const n = Number(t);
+  if (!Number.isFinite(n)) return { kind: "ignore" };
+  if (reg.dtype !== "float" && !Number.isInteger(n)) {
+    return { kind: "error", message: `${reg.label}: nur ganze Zahlen erlaubt` };
+  }
+  if ((reg.min !== null && n < reg.min) || (reg.max !== null && n > reg.max)) {
+    return { kind: "error", message: `${reg.label}: Wert ${t} außerhalb ${reg.min ?? "–∞"} … ${reg.max ?? "∞"}` };
+  }
+  return isChanged(reg.dtype, n, current) ? { kind: "stage", value: toRegValue(reg, n) } : { kind: "discard" };
+}

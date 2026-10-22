@@ -216,6 +216,39 @@ async fn progress_reports_each_change() {
     );
 }
 
+/// Nutzer merkt während des laufenden Writes einen neuen Wert für denselben Key vor.
+struct RestagingIo<'a> {
+    inner: FakeIo,
+    store: &'a PendingStore,
+}
+
+impl DeviceIo for RestagingIo<'_> {
+    async fn read_one(&mut self, reg: &'static Register) -> Result<RegValue, AppError> {
+        self.inner.read_one(reg).await
+    }
+    async fn write_one(&mut self, reg: &'static Register, value: RegValue) -> Result<(), AppError> {
+        self.store.stage(reg, f(21.0), f(25.0)).unwrap();
+        self.inner.write_one(reg, value).await
+    }
+}
+
+#[tokio::test]
+async fn value_restaged_during_commit_is_kept() {
+    let store = PendingStore::default();
+    let mut io = RestagingIo {
+        inner: FakeIo::default(),
+        store: &store,
+    };
+    io.inner.values.insert(NORMAL, f(21.0));
+    store.stage(r(NORMAL), f(21.0), f(22.0)).unwrap();
+    let mut guard = RateGuard::new(10);
+    let (results, _) = commit_all(&mut io, &store, false, &mut guard, || 0, |_, _, _| {}).await;
+    assert_eq!(results[0].status, CommitStatus::Ok);
+    let left = store.list();
+    assert_eq!(left.len(), 1, "neuer Wert darf nicht verworfen werden");
+    assert_eq!(left[0].new_value, f(25.0));
+}
+
 #[tokio::test]
 async fn commit_against_mock_device_writes_low_word_first() {
     let dev = common::MockDevice::default();

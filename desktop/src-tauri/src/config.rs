@@ -64,6 +64,9 @@ impl AppConfig {
         if self.host.trim().is_empty() {
             return bad("Host darf nicht leer sein");
         }
+        if !(1..=247).contains(&self.unit) {
+            return bad("Unit-ID muss zwischen 1 und 247 liegen (0 = Broadcast ist nicht erlaubt)");
+        }
         if self.port == 0 {
             return bad("Port muss zwischen 1 und 65535 liegen");
         }
@@ -113,6 +116,30 @@ mod tests {
         std::fs::write(&p, r#"{"host":"1.2.3.4"}"#).unwrap();
         let c = AppConfig::load(&p).unwrap();
         assert_eq!((c.host.as_str(), c.port), ("1.2.3.4", 502));
+    }
+
+    #[test]
+    fn validate_rejects_broadcast_and_invalid_unit() {
+        // Unit 0 = Broadcast: Writes ohne Antwort, App würde "Fehler" melden und wiederholen
+        for unit in [0u8, 248, 255] {
+            assert!(
+                AppConfig {
+                    unit,
+                    ..Default::default()
+                }
+                .validate()
+                .is_err(),
+                "unit {unit}"
+            );
+        }
+        assert!(
+            AppConfig {
+                unit: 247,
+                ..Default::default()
+            }
+            .validate()
+            .is_ok()
+        );
     }
 
     #[test]

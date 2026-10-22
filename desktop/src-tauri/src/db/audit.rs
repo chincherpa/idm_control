@@ -2,13 +2,13 @@ use crate::db::Db;
 use crate::error::AppError;
 use crate::pending::AuditEntry;
 
-/// Schreibt Audit-Zeilen; Duplikate (gleicher ts/key/status/new) werden ignoriert.
+/// Schreibt Audit-Zeilen aus Live-Commits. Jede Zeile wird gespeichert.
 pub fn insert(db: &mut Db, entries: &[AuditEntry]) -> Result<usize, AppError> {
     let tx = db.conn.transaction()?;
     let mut n = 0;
     {
         let mut st = tx.prepare_cached(
-            "INSERT OR IGNORE INTO audit
+            "INSERT INTO audit
              (ts, reg_key, addr, dtype, old_value, new_value, status, message)
              VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8)",
         )?;
@@ -80,11 +80,22 @@ mod tests {
     }
 
     #[test]
-    fn duplicates_ignored_and_limit_respected() {
+    fn live_commits_never_lose_rows_even_if_identical() {
+        // Jeder Commit-Ausgang braucht eine Zeile — auch zwei gleiche in derselben Sekunde
         let mut db = Db::open_in_memory().unwrap();
-        insert(&mut db, &[entry(10, "ok")]).unwrap();
-        assert_eq!(insert(&mut db, &[entry(10, "ok")]).unwrap(), 0);
-        insert(&mut db, &[entry(11, "ok"), entry(12, "ok")]).unwrap();
+        insert(&mut db, &[entry(10, "external_change")]).unwrap();
+        assert_eq!(insert(&mut db, &[entry(10, "external_change")]).unwrap(), 1);
+        assert_eq!(query(&db, 0, 100, 10).unwrap().len(), 2);
+    }
+
+    #[test]
+    fn limit_and_range_respected() {
+        let mut db = Db::open_in_memory().unwrap();
+        insert(
+            &mut db,
+            &[entry(10, "ok"), entry(11, "ok"), entry(12, "ok")],
+        )
+        .unwrap();
         assert_eq!(query(&db, 0, 100, 2).unwrap().len(), 2);
         assert_eq!(query(&db, 11, 11, 10).unwrap().len(), 1);
     }
