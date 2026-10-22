@@ -5,9 +5,10 @@ use ts_rs::TS;
 
 use crate::registers::DType;
 
-/// Float-Toleranz für Commit-Vergleiche. Ein f32-Roundtrip (19.6 → 19.600000381…)
-/// darf nicht als Abweichung gelten.
-pub const FLOAT_EPS: f64 = 1e-6;
+/// Float-Toleranz für Commit-Vergleiche. Weder ein f32-Roundtrip (19.6 → 19.600000381…)
+/// noch das Rauschen des Navigators (19.0 wird als 19.000019… gelesen) darf als
+/// Abweichung gelten. Beschreibbare Floats sind Sollwerte mit Auflösung ≥ 0.01.
+pub const FLOAT_EPS: f64 = 1e-3;
 
 #[derive(Debug, Clone, Copy, PartialEq, Serialize, Deserialize, TS)]
 #[serde(tag = "kind", content = "v", rename_all = "lowercase")]
@@ -109,6 +110,14 @@ mod tests {
         let device = 19.6_f32 as f64; // 19.600000381469727
         assert!(RegValue::Float(device).eq_for_commit(&RegValue::Float(19.6)));
         assert!(!RegValue::Float(19.6).eq_for_commit(&RegValue::Float(19.7)));
+    }
+
+    #[test]
+    fn real_device_noise_counts_as_equal() {
+        // Echter Navigator-Wert für hka_raumsoll_eco = 19.0 (gelesen 2026-10-22)
+        assert!(RegValue::Float(19.000019073486328).eq_for_commit(&RegValue::Float(19.0)));
+        // Kleinste echte Änderung (Heizkurve-Schritt 0.01) bleibt unterscheidbar
+        assert!(!RegValue::Float(0.55).eq_for_commit(&RegValue::Float(0.56)));
     }
 
     #[test]

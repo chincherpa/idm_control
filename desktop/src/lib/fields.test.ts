@@ -12,6 +12,10 @@ describe("isChanged (Spiegel von app.py:285-290)", () => {
     expect(isChanged("float", 19.6, { kind: "float", v: 19.600000381469727 })).toBe(false);
     expect(isChanged("float", 19.7, { kind: "float", v: 19.6 })).toBe(true);
   });
+  it("Gerätewert 19.000019… gilt als 19.0, 0.01-Schritte bleiben sichtbar", () => {
+    expect(isChanged("float", 19.0, { kind: "float", v: 19.000019073486328 })).toBe(false);
+    expect(isChanged("float", 0.56, { kind: "float", v: 0.55 })).toBe(true);
+  });
   it("int/uint exakt", () => {
     expect(isChanged("uint", 2, { kind: "uint", v: 2 })).toBe(false);
     expect(isChanged("int", -9, { kind: "int", v: -10 })).toBe(true);

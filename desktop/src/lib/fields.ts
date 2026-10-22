@@ -3,7 +3,8 @@ import type { DType } from "../ipc/bindings/DType";
 import type { Register } from "../ipc/bindings/Register";
 import type { RegValue } from "../ipc/bindings/RegValue";
 
-const FLOAT_EPS = 1e-6;
+// Wie FLOAT_EPS in value.rs: Navigator liefert 19.0 als 19.000019…
+const FLOAT_EPS = 1e-3;
 
 /** Ist der Feldwert eine echte Änderung gegenüber dem Live-Wert? */
 export function isChanged(dtype: DType, draft: number, current: RegValue): boolean {
