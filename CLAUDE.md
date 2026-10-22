@@ -4,114 +4,65 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project Overview
 
-This repository contains a knowledge base and Modbus TCP monitoring tool for an **IDM Terra ML 6 Complete** air-to-water heat pump (Luft-Wasser-Wärmepumpe, Split-System) controlled by an **IDM Navigator 1.7**.
+Streamlit dashboard + Modbus TCP client for an **IDM Terra ML 6 Complete** air-to-water heat pump (Luft-Wasser-Wärmepumpe, Split-System, ~6 kW, COP 3.47 @ A2/W35) controlled by an **IDM Navigator 1.7**.
 
-## Running the Monitor
+The repo has two parallel knowledge bases — don't confuse them:
+
+| Where | What |
+|---|---|
+| `wiki/` | **Code architecture** — modules, data flow, register system, dashboard. Start at [wiki/README.md](wiki/README.md). |
+| `INDEX.md` + `00_*.md`…`07_*.md` | **Domain knowledge base** — heat pump operation, settings, troubleshooting (German). Content is AI-trained knowledge, not verified against the device except where noted. |
+
+The `wiki/` is the authoritative, up-to-date source for how the code works — read it before making non-trivial changes rather than re-deriving architecture from scratch. This file covers only what the wiki doesn't: commands and a condensed orientation.
+
+## Commands
 
 ```bash
-# Install dependency
-pip install pymodbus
+# Setup
+pip install -e ".[dev]"
 
-# One-time snapshot
-python monitor.py --once
+# Run the dashboard (local only — never --server.address 0.0.0.0)
+streamlit run app.py
 
-# Continuous monitoring (default: 30s interval)
-python monitor.py
-
-# Custom interval, no color, no logging
-python monitor.py --interval 60 --no-color --no-log
-
-# Different host
-python monitor.py --host 192.168.178.XX
+# Tests
+pytest                              # all tests
+pytest tests/test_modbus_client.py  # single file
+pytest tests/test_modbus_client.py::test_name -v   # single test
 ```
 
-Logs are written to `logs/wp_YYYY-MM.csv` (monthly files, auto-created).
+Dashboard opens at http://localhost:8501.
 
 ## Architecture
 
-- `monitor.py` — Main monitoring script. Connects via Modbus TCP, reads all registers, prints a colored terminal dashboard, optionally logs to CSV.
-- `modbus_test.py` — Minimal standalone test to verify Modbus connectivity.
-- `logs/` — CSV output directory (gitignored, created at runtime).
-- `Navigator/` — Screenshots of the Navigator 1.7 UI (PNG, reference only).
-- `pdf/` — Official IDM manuals including `Modbus TCP_Navigator 1.7_DE.pdf` (authoritative register map).
-- `*.md` — Knowledge base files (see `INDEX.md` for overview).
+```
+app.py (Streamlit: Live / Historie / Einstellungen)
+  ├─ src/modbus_client.py  — pymodbus wrapper (FLOAT word-swap, signed-int, range-checked writes)
+  ├─ src/registers.py      — Register dataclass, single source of truth for addr/dtype/limits/enums
+  ├─ src/history.py        — logs/wp_YYYY-MM.csv loader, pandas, st.cache_data(ttl=300)
+  └─ src/settings_diff.py  — PendingStore + commit_all: stage → re-read → diff → write → audit CSV
+```
 
-## Modbus Connection
+Full data-flow diagram and invariants: [wiki/architecture.md](wiki/architecture.md). Each module has its own wiki page (modbus-layer, registers, dashboard, settings-flow, history-logging, testing).
+
+`monitor.py` (legacy terminal dashboard, pre-Streamlit) referenced in some wiki pages no longer exists in the tree — treat those references as historical; `app.py` is the only entry point now. `logs/*.csv` is otherwise the only remaining artifact of it (sample data + expected schema).
+
+## Modbus connection
 
 | Parameter | Value |
 |---|---|
 | Host | 192.168.178.29 |
 | Port | 502 |
 | Unit ID | 1 |
-| Protocol | Modbus TCP |
+| Timeout | 5.0s |
 
-Function codes used:
-- **FC 04** — Read Input Registers (RO): Messwerte & Status, Adressbereich 1000–1524
-- **FC 03 / 06** — Read/Write Holding Registers (RW): Sollwerte & Betriebsarten, ab 2000
+Enable on device: `Navigator > Einstellungen > Gebäudeleittechnik > Modbus TCP = Ein`.
 
-Data types:
-- **FLOAT** (IEEE 754): 2 consecutive registers, big-endian mit getauschten Words (Low-Word zuerst laut IDM-Doku)
-- **UCHAR / WORD**: 1 Register, unsigned oder signed (≥ 32768 = negativ)
+Register map reference: [modbus_tcp_navigator.md](modbus_tcp_navigator.md) and `pdf/Modbus TCP_Navigator 1.7_DE.pdf`. The code's register table ([src/registers.py](src/registers.py)) is the one actually verified against the device — the PDF and `modbus_tcp_navigator.md` contain some addresses that don't match reality (see caveats below).
 
-Enable Modbus on the device: `Navigator > Einstellungen > Gebäudeleittechnik > Modbus TCP = Ein`
+## Hard-won caveats (verified against the real device, 2026-04-17)
 
-## Key Register Map
-
-Gegen das PDF (`pdf/Modbus TCP_Navigator 1.7_DE.pdf`) abgeglichen und am Gerät verifiziert (Stand 2026-04-17). Die vollständige Tabelle steht in [`modbus_tcp_navigator.md`](modbus_tcp_navigator.md).
-
-### Input Register — FLOAT (FC 04, RO)
-
-| Address | Variable | Description |
-|---|---|---|
-| 1000 | at_aktuell | Außentemperatur |
-| 1002 | wp_vorlauf | Wärmepumpen-Vorlauftemperatur |
-| 1004 | hgl_vorlauf | HGL-Vorlauftemperatur |
-| 1006 | wq_austritt | Wärmequellenaustrittstemperatur |
-| 1008 | wp_ruecklauf | WP-Rücklauf / Wärmespeicher |
-| 1010 | kaeltespeicher | Kältespeichertemperatur |
-| 1012 | ww_speicher | Trinkwassererwärmertemperatur |
-| 1014 | ww_zapf | Frischwasserzapftemperatur |
-| 1016 | hka_vl | Heizkreis A Vorlauftemperatur |
-| 1030 | hka_raum | Heizkreis A Raumgerät |
-| 1044 | heissgas | Heißgastemperatur |
-| 1046 | feuchte | Feuchtesensor (% r.F.) |
-| 1048 | luft_ansaug | Luftansaugtemperatur |
-| 1050 | luft_wt | Luftwärmetauschertemperatur |
-| 1060 | at_gemittelt | Gemittelte Außentemperatur |
-| 1072 | leistung | Wärmemenge Momentanleistung (kW) |
-| 1078 | energie_heizen | Wärmemenge Heizen gesamt (kWh) |
-| 1082 | energie_kuehlen | Wärmemenge Kühlen gesamt (kWh) |
-
-### Input Register — UCHAR-Status (FC 04, RO, ab 1500)
-
-| Address | Variable | Description |
-|---|---|---|
-| 1500 | stoerungsnr | Aktuelle Störungsnummer |
-| 1501 | wp_modus | Betriebsart WP (0=AUS, 1=Heizen, 2=Kühlen, 4=Vorrang, 8=Abtauen) |
-| 1502 | hka_status | Status Heizkreis A (0–2) |
-| 1509 | verdichter1 | Status Verdichter 1 (0=Aus, 1=Ein) |
-| 1513 | ladepumpe | Status Ladepumpe (0=Aus, 1=Betrieb, 2=Störung) |
-| 1518 | stufen_heizen | Anzahl laufender Verdichterstufen Heizen |
-| 1523 | sg_status | Smart-Grid-Status (0–3) |
-
-### Holding Register (FC 03/06, RW, ab 2000)
-
-⚠️ Max. 300.000 Schreibzyklen pro Register — nicht in Tight Loops beschreiben.
-
-| Address | Variable | Description |
-|---|---|---|
-| 2000 | sys_betriebsart | Betriebsart System (0=AUS, 1=Automatik, 2=NurWW, 3=Einmalige BW-Ladung) |
-| 2002 | hka_betriebsart | Betriebsart HK A (0=AUS, 1=Zeitprogramm, 2=Normal, 3=ECO, 4=Manuell Heizen) |
-| 2016 | hka_raumsoll_normal | Raumsoll Heizen Normal HK A (°C, 15–30) |
-| 2030 | hka_raumsoll_eco | Raumsoll Heizen ECO HK A (°C, 10–25) |
-| 2044 | hka_heizkurve | Heizkurve HK A (0.1–3.5) |
-| 2058 | hka_heizgrenze | Heizgrenze HK A (°C, 0–50) |
-| 2146 | bivalenz1 | Bivalenzpunkt 1 (°C, −20…20) |
-| 2150 | solar_betriebsart | Betriebsart Solar |
-| 2152 | frischwasser_soll | Frischwasser-Solltemperatur (°C, 35–60) |
-
-### Hinweise
-
-- Die ältere Tabelle in dieser Datei enthielt Adressen (1005, 1052, 1060=Luftansaug, 1090, 74) die entweder nicht existieren oder anders belegt sind als dort beschrieben. Das Mapping in [`src/registers.py`](src/registers.py) übernimmt diese Fehler teilweise — vor Verwendung prüfen/korrigieren.
-- Beim Lesen von 1090 antwortet der Navigator mit Exception Code 2 (Illegal Data Address) — die WP-Betriebsart steht auf **1501**.
-- Die "Betriebsart System" aus dem Menü ist das Holding-Register **2000**, nicht 1005.
+- **FLOAT encoding**: despite IDM docs saying "Low-Word zuerst", the code packs big-endian high-word-first (`struct.pack(">HH", regs[0], regs[1])`). If a float read returns nonsense, check this first.
+- **Register 1090 does not exist** — returns Exception Code 2 (Illegal Data Address). WP-Betriebsart is at **1501**, not 1090.
+- **"Betriebsart System" is holding register 2000**, not 1005 as some older docs state.
+- **Max ~300,000 write cycles per register** — never write in tight loops. `settings_diff.py`'s pending/commit flow exists specifically to batch and gate writes against this.
+- **pymodbus 3.13** is targeted; the client passes `device_id=` (older pymodbus used `slave=`). If downgrading pymodbus, rename this in `src/modbus_client.py` and `tests/test_modbus_client.py`.
