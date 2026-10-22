@@ -1,5 +1,7 @@
 pub mod codec;
+pub mod config;
 pub mod error;
+pub mod modbus;
 pub mod registers;
 pub mod value;
 

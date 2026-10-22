@@ -26,7 +26,7 @@ pub enum AppError {
     #[error("{key}: Wert {value} {bound}")]
     OutOfRange {
         key: String,
-        value: f64,
+        value: String,
         bound: String,
     },
     #[error("{key}: Typ passt nicht (erwartet {expected}, erhalten {got})")]
