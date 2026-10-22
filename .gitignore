@@ -5,3 +5,10 @@ __pycache__/
 .streamlit/secrets.toml
 .pytest_cache/
 .coverage
+
+# Tauri desktop app
+desktop/node_modules/
+desktop/dist/
+desktop/src-tauri/target/
+desktop/src-tauri/gen/
+.superpowers/

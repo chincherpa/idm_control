@@ -1,0 +1,48 @@
+[package]
+name = "idm-control"
+version = "0.1.0"
+description = "Desktop-Dashboard für IDM Terra ML 6 / Navigator 1.7 via Modbus TCP"
+authors = ["chincherpa"]
+edition = "2024"
+
+[lib]
+# The `_lib` suffix avoids a name clash between lib and bin on Windows,
+# see https://github.com/rust-lang/cargo/issues/8519
+name = "idm_control_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri                        = { version = "2.12.4", features = [] }
+tauri-plugin-log             = "2"
+tauri-plugin-single-instance = "2"
+tauri-plugin-dialog          = "2"
+
+tokio        = { version = "1", features = ["rt-multi-thread", "macros", "time", "sync", "net"] }
+tokio-modbus = { version = "0.17.0", default-features = false, features = ["tcp"] }
+tokio-util   = { version = "0.7", features = ["rt"] }
+
+rusqlite   = { version = "0.40", features = ["bundled"] }
+serde      = { version = "1", features = ["derive"] }
+serde_json = "1"
+thiserror  = "2"
+chrono     = { version = "0.4", features = ["serde", "clock"] }
+indexmap   = "2"
+csv        = "1"
+ts-rs      = { version = "12", features = ["chrono-impl", "serde-compat"] }
+log        = "0.4"
+
+[dev-dependencies]
+tokio-modbus = { version = "0.17.0", features = ["tcp", "tcp-server"] }
+proptest     = "1"
+tempfile     = "3"
+
+# See https://tauri.app/concept/size/#cargo-configuration
+[profile.release]
+codegen-units = 1
+lto = true
+opt-level = 3
+panic = "abort"
+strip = true
