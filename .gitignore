@@ -30,7 +30,18 @@ npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
 pnpm-debug.log*
+lerna-debug.log*
 .pnpm-store/
+.npm/
+.yarn/
+.pnp.*
+.eslintcache
+.stylelintcache
+.turbo/
+.cache/
+# pnpm is the package manager here; stray lockfiles from npm/yarn are mistakes
+package-lock.json
+yarn.lock
 
 # ── Python (legacy-python) ────────────────────────────────────────────────
 __pycache__/
